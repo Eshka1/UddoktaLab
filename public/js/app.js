@@ -10,6 +10,12 @@ const App = (() => {
   ).format(value);
   const money = value => '৳' + number(value);
   const url = path => new URL(path, API.ROOT).href;
+  const date = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka' }).format(new Date());
+  function week(day = date()) {
+    const start = new Date(day + 'T00:00:00Z');
+    start.setUTCDate(start.getUTCDate() - (start.getUTCDay() + 6) % 7);
+    return start.toISOString().slice(0, 10);
+  }
   const option = (value, label, selected) => `<option value="${esc(value)}" ${value === selected ? 'selected' : ''}>${esc(label)}</option>`;
   const label = (title, input) => `<label class="field"><span>${esc(title)}</span>${input}</label>`;
   const tabs = links => `<nav class="steps" aria-label="${esc(t('workspace.tools'))}">${links.map(([path, name, active]) =>
@@ -51,12 +57,20 @@ const App = (() => {
     const draw = () => { header(module); render(root, document.body.dataset.page); };
     const refresh = async () => {
       await Store.reconnect();
-      await Promise.all(Object.entries(collections).map(([key, path]) => Store.refresh(key, path)));
+      await Promise.all(Object.entries(collections).map(async ([key, path]) => {
+        if (key !== 'plan') return Store.refresh(key, path);
+        if (Store.isPending('plan') || API.isOffline() || !navigator.onLine) return;
+        try {
+          const plan = await API.call('GET', path);
+          if (!Store.isPending('plan')) Store.put('plan', plan);
+        } catch { /* Keep the available plan. */ }
+      }));
     };
     draw();
-    const before = JSON.stringify(Object.keys(collections).map(key => Store.list(key)));
+    const snapshots = () => JSON.stringify(Object.keys(collections).map(key => Store.get(key)));
+    const before = snapshots();
     await refresh();
-    if (before !== JSON.stringify(Object.keys(collections).map(key => Store.list(key))) && !root.contains(document.activeElement)) draw();
+    if (before !== snapshots() && !root.contains(document.activeElement)) draw();
     document.addEventListener('langchange', draw);
     for (const event of ['offline', 'online', 'syncchange']) addEventListener(event, connection);
   }
@@ -72,5 +86,5 @@ const App = (() => {
     }
   }
 
-  return { esc, text, t, number, money, url, option, label, tabs, mount, notice, share };
+  return { esc, text, t, number, money, url, date, week, option, label, tabs, mount, notice, share };
 })();

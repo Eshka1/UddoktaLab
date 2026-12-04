@@ -1,11 +1,13 @@
-const CACHE = 'uddoktalab-v1';
+const CACHE = 'uddoktalab-v2';
 const BASE = new URL(self.registration.scope);
 const FILES = [
   'index.html', 'dashboard.html',
   ...['idea', 'builder', 'market', 'costs', 'export'].map(name => 'plan/' + name + '.html'),
   ...['cost', 'price', 'breakeven', 'compare'].map(name => 'price/' + name + '.html'),
+  ...['guide', 'captions', 'listing', 'planner'].map(name => 'market/' + name + '.html'),
   'plan/demo-plan.json', 'lang/bn.json', 'lang/en.json',
-  ...['api', 'i18n', 'store', 'app', 'plan', 'price'].map(name => 'js/' + name + '.js'),
+  ...['api', 'i18n', 'store', 'app', 'plan', 'price', 'market'].map(name => 'js/' + name + '.js'),
+  'data/marketing-templates.json',
   'css/style.css', 'vendor/bootstrap.min.css', 'vendor/chart.umd.js',
   'vendor/hind-siliguri-regular.ttf', 'vendor/hind-siliguri-bold.ttf',
 ];
