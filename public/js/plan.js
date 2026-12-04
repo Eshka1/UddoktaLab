@@ -63,15 +63,6 @@ const Plan = (() => {
 
   // ---- saving (localStorage first, server when online) ----
   const get = () => (typeof Store !== 'undefined' && Store.get('plan')) || {};
-  const pick = p => Object.fromEntries(FIELDS.filter(f => p[f] !== undefined).map(f => [f, p[f]]));
-
-  if (typeof Store !== 'undefined') {
-    Store.onPush('plan', async p => {
-      const body = pick(p);
-      if (Object.keys(body).length) await API.call('PUT', '/plan', body);
-    });
-  }
-
   function save(patch) {
     return Store.save('plan', { ...get(), ...patch });
   }

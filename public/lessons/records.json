@@ -1,0 +1,78 @@
+{
+  "id": "records",
+  "bn": {
+    "title": "সহজ বিক্রির খাতা",
+    "paragraphs": [
+      "প্রতি বিক্রির তারিখ, পণ্য, সংখ্যা, একক মূল্য ও হাতে পাওয়া টাকা লিখুন। বাকিতে বিক্রি করলে পাওনা আলাদা লিখুন, যাতে পরে জমা টাকার সঙ্গে মেলে।",
+      "সপ্তাহের শেষে মোট বিক্রি আর হাতে আসা টাকা মিলিয়ে নিন। সবচেয়ে বেশি বিক্রি হওয়া পণ্য আর সবচেয়ে বেশি লাভ আনা পণ্য আলাদা হতে পারে। দুটো তথ্য দিয়েই পরের সপ্তাহের মজুত ঠিক করুন।",
+      "ব্যবসার টাকা ও ঘরের খরচ আলাদা রাখুন। একদিন খাতা মিস হলে রসিদ ও মেসেজ থেকে ঠিক করে লিখুন। নিজের বা ক্রেতার ব্যক্তিগত পরিচয় প্রকাশ করবেন না।"
+    ],
+    "quiz": [
+      {
+        "question": "বাকির টাকা কোথায় লিখবেন?",
+        "options": [
+          "খাতায় আলাদা পাওনা",
+          "বিক্রিই লিখবেন না",
+          "নিজের মজুরি"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "মজুত ঠিক করতে কী দেখবেন?",
+        "options": [
+          "শুধু লাইক",
+          "বিক্রি ও লাভ দুটো",
+          "শুধু সবচেয়ে বড় অর্ডার"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "খাতায় কোনটি রাখা দরকার?",
+        "options": [
+          "গোপন PIN",
+          "অন্যের OTP",
+          "তারিখ ও বিক্রির সংখ্যা"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  "en": {
+    "title": "Keep simple records",
+    "paragraphs": [
+      "Record the date, product, quantity, unit price and actual money received for each sale. Track what customers still owe separately so you can reconcile later payments.",
+      "At the end of the week, compare total sales and cash received. Your highest-volume product may differ from your most profitable product. Use both to plan next week’s stock.",
+      "Keep household spending separate from business money. If you miss a day, reconstruct it from receipts and messages. Protect any personal details contained in those records."
+    ],
+    "quiz": [
+      {
+        "question": "Where should you record unpaid sales?",
+        "options": [
+          "As a separate amount owed",
+          "Leave them out completely",
+          "As wages"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What helps when planning stock?",
+        "options": [
+          "Likes only",
+          "Both sales and profit",
+          "Only the largest order"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What information belongs in a sales log?",
+        "options": [
+          "A secret PIN",
+          "Someone else’s OTP",
+          "Date and quantity"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+}
+

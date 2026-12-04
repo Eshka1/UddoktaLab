@@ -1,0 +1,78 @@
+{
+  "id": "bkash",
+  "bn": {
+    "title": "ব্যবসায় বিকাশ ব্যবহার",
+    "paragraphs": [
+      "ডিজিটাল পেমেন্ট এলে নিজের অ্যাপের লেনদেন তালিকা দেখে পরিমাণ মিলিয়ে নিন। ক্রেতার পাঠানো স্ক্রিনশট দিয়ে একা পেমেন্ট নিশ্চিত করবেন না। ব্যবসার জন্য উপযুক্ত অ্যাকাউন্ট ও বর্তমান ফি অফিসিয়াল বিকাশ তথ্য থেকে দেখে নিন।",
+      "খাতায় বিক্রির তারিখ, অর্ডার নম্বর ও টাকা লিখুন। চার্জ থাকলে আলাদা কলামে রাখুন। অর্ডার ডেলিভারি দেওয়ার আগে নিজের হিসাবে টাকা জমা হয়েছে কি না দেখুন।",
+      "PIN, OTP বা যাচাইয়ের কোড কখনো শেয়ার করবেন না। সন্দেহ হলে লেনদেন থামিয়ে বিকাশের অফিসিয়াল সহায়তার সঙ্গে যোগাযোগ করুন।"
+    ],
+    "quiz": [
+      {
+        "question": "পেমেন্ট কোথায় মিলিয়ে নেবেন?",
+        "options": [
+          "নিজের অ্যাপের লেনদেনে",
+          "অপরিচিত মেসেজে",
+          "শুধু স্ক্রিনশটে"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "খাতায় চার্জ কীভাবে লিখবেন?",
+        "options": [
+          "বাদ দেবেন",
+          "আলাদা করে",
+          "দুইবার"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "PIN বা OTP কাকে দেবেন?",
+        "options": [
+          "ক্রেতাকে",
+          "ডেলিভারি কর্মীকে",
+          "কাউকে নয়"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  "en": {
+    "title": "Use bKash for business",
+    "paragraphs": [
+      "Verify a digital payment in your own app’s transaction history. A customer’s screenshot alone is insufficient. Use official bKash information to check which account is appropriate and what fees apply.",
+      "Record the date, order number and amount. Record charges separately. Before handing over the order, check that the payment actually appears in your account.",
+      "Keep your PIN, OTP and verification codes private. If something looks wrong, pause the transaction and contact official bKash support."
+    ],
+    "quiz": [
+      {
+        "question": "Where should you verify a payment?",
+        "options": [
+          "Your own transaction history",
+          "An unknown message",
+          "A screenshot alone"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "How should you record charges?",
+        "options": [
+          "Ignore them",
+          "Separately",
+          "Twice"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Who should get your PIN or OTP?",
+        "options": [
+          "The customer",
+          "The driver",
+          "Nobody"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+}
+

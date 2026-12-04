@@ -1,13 +1,16 @@
-const CACHE = 'uddoktalab-v2';
+const CACHE = 'uddoktalab-v3';
 const BASE = new URL(self.registration.scope);
 const FILES = [
   'index.html', 'dashboard.html',
   ...['idea', 'builder', 'market', 'costs', 'export'].map(name => 'plan/' + name + '.html'),
   ...['cost', 'price', 'breakeven', 'compare'].map(name => 'price/' + name + '.html'),
   ...['guide', 'captions', 'listing', 'planner'].map(name => 'market/' + name + '.html'),
-  'plan/demo-plan.json', 'lang/bn.json', 'lang/en.json',
-  ...['api', 'i18n', 'store', 'app', 'plan', 'price', 'market'].map(name => 'js/' + name + '.js'),
-  'data/marketing-templates.json',
+  ...['learn', 'assistant', 'sales'].map(name => 'grow/' + name + '.html'),
+  ...['profit', 'pricing', 'costs', 'break-even', 'photos', 'facebook', 'whatsapp',
+    'bkash', 'records', 'feedback'].map(name => 'lessons/' + name + '.json'),
+  'plan/demo-plan.json', 'plan/demo-plan-bn.json', 'lang/bn.json', 'lang/en.json',
+  ...['api', 'i18n', 'store', 'app', 'plan', 'price', 'market', 'grow', 'demo'].map(name => 'js/' + name + '.js'),
+  'data/marketing-templates.json', 'data/demo-business.json',
   'css/style.css', 'vendor/bootstrap.min.css', 'vendor/chart.umd.js',
   'vendor/hind-siliguri-regular.ttf', 'vendor/hind-siliguri-bold.ttf',
 ];

@@ -1,0 +1,78 @@
+{
+  "id": "photos",
+  "bn": {
+    "title": "ফোনে পণ্যের ভালো ছবি",
+    "paragraphs": [
+      "সকাল বা বিকেলে জানালার পাশের আলো ব্যবহার করুন। পেছনে পরিষ্কার কাপড় বা কাগজ রাখুন, যাতে পণ্যটিই চোখে পড়ে। ফোনের লেন্সটি আগে মুছে নিন।",
+      "একটি ছবি সামনে থেকে, একটি পাশ থেকে এবং একটি কাছে থেকে তুলুন। আকার বোঝাতে পরিচিত জিনিস বা জারের ওজনের লেবেল পাশে রাখতে পারেন। ফিল্টারে রং বেশি বদলে গেলে ক্রেতা বিভ্রান্ত হতে পারেন।",
+      "আজ একটি পণ্যের দুইটি ছবি তুলুন। একটিতে রোদ সরাসরি পড়ুক, অন্যটি জানালার ছায়ার আলোতে। যে ছবিতে আসল রং আর লেবেল স্পষ্ট, সেটি বাছুন। অন্য কারও ছবি ব্যবহারের আগে অনুমতি নিন।"
+    ],
+    "quiz": [
+      {
+        "question": "নরম আলো কোথায় পাবেন?",
+        "options": [
+          "জানালার কাছে",
+          "অন্ধকার বাক্সে",
+          "ফোনের ফ্ল্যাশে"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "আকার বোঝাতে কী দেখাবেন?",
+        "options": [
+          "বড় ফিল্টার",
+          "ওজনের লেবেল",
+          "অন্য দোকানের লোগো"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "ক্রেতার ছবি শেয়ার করার আগে কী করবেন?",
+        "options": [
+          "রং বদলাবেন",
+          "পোস্ট দেবেন",
+          "অনুমতি নেবেন"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  "en": {
+    "title": "Photograph a product",
+    "paragraphs": [
+      "Use soft daylight beside a window. Clear the background with plain paper or cloth so the product stands out. Wipe the phone lens before taking the picture.",
+      "Take one front photo, one side photo and one close-up. A familiar object or a readable label can show size. Avoid filters that change the apparent colour of the product.",
+      "Take two photos of one product today, one in direct light and one in soft window light. Choose the image that shows the real colour and label clearly. Ask permission before sharing somebody else’s photo."
+    ],
+    "quiz": [
+      {
+        "question": "Where can you find soft light?",
+        "options": [
+          "Beside a window",
+          "In a dark box",
+          "Under the phone flash"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What helps buyers see the size?",
+        "options": [
+          "A heavy filter",
+          "The weight label",
+          "Another shop’s logo"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What should you do before sharing a customer’s photo?",
+        "options": [
+          "Change its colour",
+          "Post it immediately",
+          "Ask permission"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+}
+

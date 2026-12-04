@@ -84,8 +84,9 @@ def test_guest_saves_and_loads_plan(client):
 def test_users_cannot_see_each_other(client):
     a = client.post("/api/auth/guest").json["token"]
     b = client.post("/api/auth/guest").json["token"]
-    client.put("/api/plan", json={"canvas": {"problem": "secret"}}, headers=auth(a))
-    assert "canvas" not in client.get("/api/plan", headers=auth(b)).json
+    original = client.get("/api/plan", headers=auth(b)).json["canvas"]
+    client.put("/api/plan", json={"canvas": {"problem": "private to the first guest"}}, headers=auth(a))
+    assert client.get("/api/plan", headers=auth(b)).json["canvas"] == original
 
 
 @pytest.mark.parametrize("bad", [
