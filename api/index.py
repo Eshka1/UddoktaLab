@@ -1,0 +1,32 @@
+"""STUB - owned by Member 4. Their index.py registers every member's blueprint; Member 1 needs
+these two lines in it:
+    from auth import bp as auth_bp;       app.register_blueprint(auth_bp)
+    from plan_routes import bp as plan_bp; app.register_blueprint(plan_bp)
+
+Run locally:  python api/index.py   ->  http://localhost:5000  (serves public/ and the API)
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))  # so `from db import ...` works on Vercel too
+
+from flask import Flask, send_from_directory  # noqa: E402
+
+from auth import bp as auth_bp  # noqa: E402
+from plan_routes import bp as plan_bp  # noqa: E402
+
+PUBLIC = os.path.join(os.path.dirname(__file__), "..", "public")
+app = Flask(__name__, static_folder=PUBLIC, static_url_path="")
+app.register_blueprint(auth_bp)
+app.register_blueprint(plan_bp)
+
+
+@app.get("/")
+def home():
+    return send_from_directory(PUBLIC, "index.html")
+
+
+if __name__ == "__main__":
+    os.environ.setdefault("SECRET_KEY", "dev-only-not-secret")
+    # 5001, not 5000: macOS AirPlay Receiver already uses port 5000
+    app.run(debug=True, host="0.0.0.0", port=int(os.environ.get("PORT", 5001)))

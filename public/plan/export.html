@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UddoktaLab · 1-page plan</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<main class="shell">
+  <header data-plan-header data-step="export"></header>
+  <section id="app"></section>
+</main>
+<script src="../js/i18n.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/plan.js"></script>
+<script>
+  // PDF uses the browser's print-to-PDF, not jsPDF: it works offline and shapes Bangla text
+  // correctly (jsPDF breaks Bangla conjuncts without a custom font and shaping).
+  const app = document.getElementById('app');
+  const t = (k, v) => I18n.t(k, v);
+  const esc = Plan.esc;
+  const num = n => n.toLocaleString(I18n.lang === 'bn' ? 'bn-BD' : 'en');
+  let suggestions = {}; // AI text per box, waiting for keep / reject
+
+  const boxText = (p, k) => (p.polished || {})[k] || (p.canvas || {})[k] || '';
+
+  function note(key) {
+    document.getElementById('note').innerHTML = key ? `<p class="banner" role="status">${t(key)}</p>` : '';
+  }
+
+  function render() {
+    const p = Plan.get();
+    const user = API.user() || {};
+    const tot = Plan.totals(p.costs);
+    const date = new Date().toLocaleDateString(I18n.lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    app.innerHTML = `
+      <div class="no-print">
+        <h1>${t('ex.title')}</h1>
+        <p class="muted">${t('ex.lead')}</p>
+        <div class="btn-row mb-2">
+          <button class="btn-pill" type="button" id="polish">✦ ${t('ex.polish')}</button>
+          <button class="btn-pill solid" type="button" id="pdf">${t('ex.pdf')}</button>
+        </div>
+        <p class="muted small">${t('ex.pdf_hint')}</p>
+        <div id="note"></div>
+        <div id="compare"></div>
+      </div>
+
+      <article class="sheet panel mt-3">
+        <h1>${t('ex.sheet_title')}</h1>
+        <div class="meta">
+          ${user.name ? t('ex.by', { name: esc(user.name), date }) : date}
+          ${typeof p.idea_score === 'number' ? ' · ' + t('ex.score', { s: num(p.idea_score) }) : ''}
+        </div>
+        <div class="canvas">
+          ${Plan.CANVAS.map(k => `
+            <div class="box" style="grid-area:${k}">
+              <h3>${t(`cv.${k}.label`)}</h3>
+              <p class="${boxText(p, k) ? '' : 'empty'}">${boxText(p, k) ? esc(boxText(p, k)) : '—'}</p>
+            </div>`).join('')}
+        </div>
+        <div class="grid-2 section">
+          <div class="panel"><h3>${t('ex.market')}</h3>
+            ${Plan.marketSummary(p).map(l => `<p class="small mb-1">${esc(l)}</p>`).join('')}
+          </div>
+          <div class="panel"><h3>${t('ex.costs')}</h3>
+            <div class="totals">
+              <div class="t"><span class="muted small">${t('cost.total_one')}</span><b>${Plan.money(tot.oneTime)}</b></div>
+              <div class="t"><span class="muted small">${t('cost.total_month')}</span><b>${Plan.money(tot.monthly)}</b></div>
+              <div class="t main"><span class="muted small">${t('cost.total_start')}</span><b>${Plan.money(tot.start)}</b></div>
+            </div>
+          </div>
+        </div>
+        <p class="muted small mt-3 mb-0">${t('ex.made_with')}</p>
+      </article>`;
+
+    document.getElementById('polish').onclick = polish;
+    document.getElementById('pdf').onclick = () => { document.title = 'UddoktaLab-plan'; window.print(); };
+    drawCompare();
+  }
+
+  async function polish() {
+    const p = Plan.get();
+    const canvas = p.canvas || {};
+    // only the 9 box texts go to the AI: never the user's name or phone
+    const fields = Object.fromEntries(Plan.CANVAS.filter(k => canvas[k]).map(k => [k, canvas[k]]));
+    if (!Object.keys(fields).length) return note('ex.polish_none');
+    if (!navigator.onLine || API.isOffline()) return note('ex.polish_offline');
+    const btn = document.getElementById('polish');
+    btn.disabled = true;
+    btn.textContent = t('ex.polishing');
+    note(null);
+    try {
+      // Contract with Member 3's AI gateway: {task:'polish', language, fields:{box:text}} -> {fields:{box:text}}
+      const r = await API.call('POST', '/ai', { task: 'polish', language: I18n.lang, fields });
+      if (r.fallback || !r.fields) throw Object.assign(new Error('no ai'), { status: 501 });
+      suggestions = {};
+      for (const [k, v] of Object.entries(r.fields)) {
+        if (fields[k] && typeof v === 'string' && v.trim() && v.trim() !== fields[k]) suggestions[k] = v.trim().slice(0, 600);
+      }
+      drawCompare();
+    } catch (e) {
+      note(e.status === 0 ? 'ex.polish_offline' : 'ex.polish_soon'); // 404 until the gateway is merged
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✦ ' + t('ex.polish');
+    }
+  }
+
+  function drawCompare() {
+    const canvas = Plan.get().canvas || {};
+    const keys = Object.keys(suggestions);
+    document.getElementById('compare').innerHTML = keys.length ? `
+      <div class="panel mb-3">
+        <h2>${t('ex.compare_title')}</h2>
+        ${keys.map(k => `
+          <div class="mb-4">
+            <h3>${t(`cv.${k}.label`)}</h3>
+            <div class="compare">
+              <div><div class="small muted mb-1">${t('ex.old')}</div><div class="old">${esc(canvas[k])}</div></div>
+              <div><div class="small muted mb-1">${t('ex.new')}</div><div class="new">${esc(suggestions[k])}</div></div>
+            </div>
+            <div class="btn-row mt-2">
+              <button class="btn-pill" type="button" data-keep="new" data-k="${k}">${t('ex.keep_new')}</button>
+              <button class="btn-pill ghost" type="button" data-keep="old" data-k="${k}">${t('ex.keep_old')}</button>
+            </div>
+          </div>`).join('')}
+      </div>` : '';
+    document.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      const polished = { ...(Plan.get().polished || {}) };
+      if (b.dataset.keep === 'new') polished[k] = suggestions[k]; else delete polished[k];
+      delete suggestions[k];
+      Plan.save({ polished }).then(ok => { if (!ok) Plan.toast(t('save.offline')); });
+      render();
+    });
+  }
+
+  Plan.init(render);
+</script>
+</body>
+</html>

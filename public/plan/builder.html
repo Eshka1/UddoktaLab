@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UddoktaLab · Plan builder</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<main class="shell">
+  <header data-plan-header data-step="builder"></header>
+  <section id="app"></section>
+</main>
+<script src="../js/i18n.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/plan.js"></script>
+<script>
+  const app = document.getElementById('app');
+  const t = (k, v) => I18n.t(k, v);
+  const num = n => n.toLocaleString(I18n.lang === 'bn' ? 'bn-BD' : 'en');
+  const MAX = 280; // keeps the 1-page PDF on one page
+  const SUMMARY = Plan.CANVAS.length;
+  let step = null;  // 0..8 a box, 9 the summary
+  let warned = false;
+
+  function render() {
+    commit(); // e.g. language switch while typing
+    const canvas = Plan.get().canvas || {};
+    if (step === null) {
+      const s = parseInt(new URLSearchParams(location.search).get('step'), 10);
+      const firstEmpty = Plan.CANVAS.findIndex(k => !canvas[k]);
+      step = s >= 0 && s <= SUMMARY ? s : firstEmpty === -1 ? SUMMARY : firstEmpty;
+    }
+    step === SUMMARY ? summary(canvas) : box(canvas);
+  }
+
+  function commit() {
+    const ta = document.getElementById('ans');
+    if (!ta) return;
+    const key = Plan.CANVAS[step];
+    const p = Plan.get();
+    const value = ta.value.trim();
+    if ((p.canvas || {})[key] === value) return;
+    const canvas = { ...(p.canvas || {}), [key]: value };
+    const polished = { ...(p.polished || {}) };
+    delete polished[key]; // the AI version no longer matches what the user wrote
+    Plan.save({ canvas, polished }).then(ok => { if (!ok && !warned) { warned = true; Plan.toast(t('save.offline')); } });
+  }
+
+  function box(canvas) {
+    const key = Plan.CANVAS[step];
+    const chips = t(`cv.${key}.chips`);
+    app.innerHTML = `
+      <div class="wizard">
+        <div class="q-count">${t('builder.count', { n: num(step + 1) })} · ${t(`cv.${key}.label`)}</div>
+        <div class="progress-line"><span style="width:${(step + 1) / SUMMARY * 100}%"></span></div>
+        <label class="q-title d-block" for="ans">${t(`cv.${key}.q`)}</label>
+        <div class="example"><b>${t('builder.ex_label')}</b> ${t(`cv.${key}.ex`)}</div>
+        <div class="field mb-1">
+          <textarea id="ans" maxlength="${MAX}" placeholder="${Plan.esc(t('builder.ph'))}">${Plan.esc(canvas[key] || '')}</textarea>
+        </div>
+        <div class="d-flex justify-content-between small muted"><span>${t('builder.chips_label')}</span><span id="cnt"></span></div>
+        <div class="chips">${(Array.isArray(chips) ? chips : []).map(c => `<button type="button" class="chip">${Plan.esc(c)}</button>`).join('')}</div>
+        <div class="btn-row spread mt-4">
+          <button class="btn-pill ghost" type="button" id="back">← ${t('btn.back')}</button>
+          <div class="btn-row">
+            <button class="btn-pill" type="button" id="all">${t('builder.see_all')}</button>
+            <button class="btn-pill solid" type="button" id="next">${t('btn.next')} →</button>
+          </div>
+        </div>
+      </div>`;
+    const ta = document.getElementById('ans');
+    const count = () => { document.getElementById('cnt').textContent = `${num(ta.value.length)}/${num(MAX)}`; };
+    count();
+    ta.oninput = count;
+    ta.onchange = commit;
+    app.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+      const v = ta.value.trim();
+      ta.value = (v ? v + (/[.,;:!?।]$/.test(v) ? ' ' : ', ') : '') + c.textContent;
+      ta.value = ta.value.slice(0, MAX);
+      count();
+      ta.focus();
+    });
+    document.getElementById('back').onclick = () => { commit(); if (step === 0) location.href = 'idea.html'; else { step--; render(); } };
+    document.getElementById('next').onclick = () => { commit(); step++; render(); };
+    document.getElementById('all').onclick = () => { commit(); step = SUMMARY; render(); };
+    ta.focus();
+  }
+
+  function summary(canvas) {
+    app.innerHTML = `
+      <h1>${t('builder.summary_title')}</h1>
+      <p class="muted">${t('builder.summary_lead')}</p>
+      <div class="canvas">
+        ${Plan.CANVAS.map((k, i) => `
+          <button type="button" class="box" style="grid-area:${k}" data-i="${i}">
+            <h3>${t(`cv.${k}.label`)}</h3>
+            <p class="${canvas[k] ? '' : 'empty'}">${canvas[k] ? Plan.esc(canvas[k]) : t('builder.empty')}</p>
+          </button>`).join('')}
+      </div>
+      <div class="btn-row mt-4"><a class="btn-pill solid big" href="market.html">${t('builder.to_market')} →</a></div>`;
+    app.querySelectorAll('.box').forEach(b => b.onclick = () => { step = +b.dataset.i; render(); });
+    Plan.header(document.querySelector('[data-plan-header]'));
+  }
+
+  Plan.init(render);
+</script>
+</body>
+</html>
