@@ -128,8 +128,9 @@ const Plan = (() => {
 
   // Every plan page calls Plan.init(render). render() draws the page from Plan.get().
   async function init(render) {
-    API.requireLogin();
+    if (!API.requireLogin()) return;
     await I18n.load();
+    await Store.reconnect();
     const hdr = document.querySelector('[data-plan-header]');
     const draw = () => { if (hdr) header(hdr); render(); };
     if (Object.keys(get()).length && !Store.isPending('plan')) pull(); // have a local copy: refresh in background
