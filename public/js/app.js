@@ -26,12 +26,21 @@ const App = (() => {
     document.getElementById('app-header').innerHTML = `<div class="topbar workspace-topbar">
       <a class="brand" href="${url('dashboard.html')}">UddoktaLab</a>
       <div class="tools"><button type="button" class="icon-btn" id="switch-language">${text('EN', 'বাংলা')}</button>
+        ${module === 'grow' ? `<button type="button" class="icon-btn" id="switch-theme" aria-label="${esc(t('workspace.theme'))}"
+          aria-pressed="${document.documentElement.dataset.theme === 'dark'}">◐</button>` : ''}
         <button type="button" class="icon-btn" id="sign-out">${esc(t('auth.logout'))}</button></div>
       <nav class="modnav" aria-label="${esc(t('workspace.modules'))}">${Object.entries(paths).map(([key, path]) =>
         `<a href="${url(path)}" ${module === key ? 'class="active" aria-current="true"' : ''}>${esc(t('nav.' + key))}</a>`).join('')}</nav>
     </div><p class="banner" id="connection" role="status" hidden></p>`;
     document.getElementById('switch-language').onclick = () => I18n.set(text('en', 'bn'));
     document.getElementById('sign-out').onclick = () => API.logout();
+    const theme = document.getElementById('switch-theme');
+    if (theme) theme.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('ul:theme', next);
+      theme.setAttribute('aria-pressed', String(next === 'dark'));
+    };
     connection();
   }
 
@@ -61,8 +70,9 @@ const App = (() => {
         if (key !== 'plan') return Store.refresh(key, path);
         if (Store.isPending('plan') || API.isOffline() || !navigator.onLine) return;
         try {
+          const before = JSON.stringify(Store.get('plan'));
           const plan = await API.call('GET', path);
-          if (!Store.isPending('plan')) Store.put('plan', plan);
+          if (!Store.isPending('plan') && JSON.stringify(Store.get('plan')) === before) Store.put('plan', plan);
         } catch { /* Keep the available plan. */ }
       }));
     };

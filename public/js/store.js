@@ -9,7 +9,17 @@ const Store = {
   _k: k => 'ul:data:' + k,
   get(k) { try { return JSON.parse(localStorage.getItem(this._k(k))); } catch { return null; } },
   put(k, v) { localStorage.setItem(this._k(k), JSON.stringify(v)); },
-  save(k, v) { this.put(k, v); localStorage.setItem('ul:pending:' + k, '1'); return this.flush(k); },
+  save(k, v, debounce = false) {
+    this.put(k, v);
+    localStorage.setItem('ul:pending:' + k, '1');
+    this._timers ||= {};
+    clearTimeout(this._timers[k]);
+    if (debounce) {
+      this._timers[k] = setTimeout(() => this.flush(k), 450);
+      return Promise.resolve(false);
+    }
+    return this.flush(k);
+  },
   isPending(k) { return localStorage.getItem('ul:pending:' + k) === '1' || this.queue().some(change => change.collection === k); },
   onPush(k, fn) { this._push[k] = fn; },
   async flush(k) {
@@ -52,8 +62,11 @@ const Store = {
     const user = API.user()?.id;
     try {
       await this.flushQueue();
+      const before = localStorage.getItem(this._k(k));
       const result = await API.call('GET', path);
-      if (API.user()?.id === user) this.put(k, this.apply(result.items, this.queue().filter(change => change.collection === k)));
+      if (API.user()?.id === user && localStorage.getItem(this._k(k)) === before) {
+        this.put(k, this.apply(result.items, this.queue().filter(change => change.collection === k)));
+      }
     } catch { /* Keep the local snapshot. */ }
     return this.list(k);
   },

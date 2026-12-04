@@ -63,15 +63,16 @@ const Plan = (() => {
 
   // ---- saving (localStorage first, server when online) ----
   const get = () => (typeof Store !== 'undefined' && Store.get('plan')) || {};
-  function save(patch) {
-    return Store.save('plan', { ...get(), ...patch });
+  function save(patch, debounce = false) {
+    return Store.save('plan', { ...get(), ...patch }, debounce);
   }
 
   async function pull() {
     if (Store.isPending('plan') || API.isOffline() || !navigator.onLine) return Store.flush('plan');
     try {
+      const before = JSON.stringify(get());
       const srv = await API.call('GET', '/plan');
-      if (FIELDS.some(f => f in srv)) Store.put('plan', srv);
+      if (FIELDS.some(f => f in srv) && !Store.isPending('plan') && JSON.stringify(get()) === before) Store.put('plan', srv);
     } catch { /* offline: keep the local copy */ }
   }
 

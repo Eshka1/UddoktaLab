@@ -79,11 +79,18 @@ def remove_product(item_id):
 def sync():
     changes = items(body_object().get("changes"), "changes", 50)
     accepted = []
-    for raw in changes:
-        change = as_object(raw)
-        handler = SYNC_HANDLERS.get(str(change.get("collection")))
-        if not handler or change.get("action") not in ("put", "delete") or change.get("id") is None:
-            raise ValueError("invalid offline change")
-        item_id = record_id(change["id"])
-        accepted.append(handler(g.user_id, change["action"], item_id, change.get("data")))
-    return jsonify(items=accepted)
+    errors = []
+    for index, raw in enumerate(changes):
+        try:
+            change = as_object(raw)
+            handler = SYNC_HANDLERS.get(str(change.get("collection")))
+            if not handler or change.get("action") not in ("put", "delete") or change.get("id") is None:
+                raise ValueError("invalid offline change")
+            item_id = record_id(change["id"])
+            record = handler(g.user_id, change["action"], item_id, change.get("data"))
+            accepted.append({"index": index, "record": record})
+        except ValueError as error:
+            errors.append({"index": index, "error": str(error)})
+    if errors and not accepted:
+        return jsonify(error=errors[0]["error"], errors=errors), 400
+    return jsonify(items=[change["record"] for change in accepted], accepted=accepted, errors=errors)

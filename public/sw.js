@@ -1,4 +1,4 @@
-const CACHE = 'uddoktalab-v3';
+const CACHE = 'uddoktalab-v4';
 const BASE = new URL(self.registration.scope);
 const FILES = [
   'index.html', 'dashboard.html',
@@ -11,7 +11,7 @@ const FILES = [
   'plan/demo-plan.json', 'plan/demo-plan-bn.json', 'lang/bn.json', 'lang/en.json',
   ...['api', 'i18n', 'store', 'app', 'plan', 'price', 'market', 'grow', 'demo'].map(name => 'js/' + name + '.js'),
   'data/marketing-templates.json', 'data/demo-business.json',
-  'css/style.css', 'vendor/bootstrap.min.css', 'vendor/chart.umd.js',
+  'css/style.css', 'favicon.ico', 'vendor/bootstrap.min.css', 'vendor/chart.umd.js', 'vendor/qrcode.js',
   'vendor/hind-siliguri-regular.ttf', 'vendor/hind-siliguri-bold.ttf',
 ];
 

@@ -36,7 +36,7 @@
     step === SUMMARY ? summary(canvas) : box(canvas);
   }
 
-  function commit() {
+  function commit(debounce = false) {
     const ta = document.getElementById('ans');
     if (!ta) return;
     const key = Plan.CANVAS[step];
@@ -46,7 +46,8 @@
     const canvas = { ...(p.canvas || {}), [key]: value };
     const polished = { ...(p.polished || {}) };
     delete polished[key]; // the AI version no longer matches what the user wrote
-    Plan.save({ canvas, polished }).then(ok => { if (!ok && !warned) { warned = true; Plan.toast(t('save.offline')); } });
+    const saving = Plan.save({ canvas, polished }, debounce);
+    if (!debounce) saving.then(ok => { if (!ok && !warned) { warned = true; Plan.toast(t('save.offline')); } });
   }
 
   function box(canvas) {
@@ -61,6 +62,7 @@
         <div class="field mb-1">
           <textarea id="ans" maxlength="${MAX}" placeholder="${Plan.esc(t('builder.ph'))}">${Plan.esc(canvas[key] || '')}</textarea>
         </div>
+        ${window.SpeechRecognition || window.webkitSpeechRecognition ? `<button class="btn-pill" type="button" id="dictate">${t('builder.dictate')}</button>` : ''}
         <div class="d-flex justify-content-between small muted"><span>${t('builder.chips_label')}</span><span id="cnt"></span></div>
         <div class="chips">${(Array.isArray(chips) ? chips : []).map(c => `<button type="button" class="chip">${Plan.esc(c)}</button>`).join('')}</div>
         <div class="btn-row spread mt-4">
@@ -74,13 +76,33 @@
     const ta = document.getElementById('ans');
     const count = () => { document.getElementById('cnt').textContent = `${num(ta.value.length)}/${num(MAX)}`; };
     count();
-    ta.oninput = count;
-    ta.onchange = commit;
+    ta.oninput = () => { count(); commit(true); };
+    ta.onchange = () => commit();
+    const dictate = document.getElementById('dictate');
+    if (dictate) dictate.onclick = () => {
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new Recognition();
+      recognition.lang = I18n.lang === 'bn' ? 'bn-BD' : 'en-US';
+      recognition.onresult = event => {
+        if (!ta.isConnected) return;
+        ta.value = (ta.value + ' ' + event.results[0][0].transcript).trim().slice(0, MAX);
+        count();
+        commit();
+      };
+      recognition.onerror = () => Plan.toast(t('builder.dictate_error'));
+      recognition.onend = () => { dictate.textContent = t('builder.dictate'); dictate.disabled = false; };
+      try {
+        recognition.start();
+        dictate.disabled = true;
+        dictate.textContent = t('builder.listening');
+      } catch { Plan.toast(t('builder.dictate_error')); }
+    };
     app.querySelectorAll('.chip').forEach(c => c.onclick = () => {
       const v = ta.value.trim();
       ta.value = (v ? v + (/[.,;:!?।]$/.test(v) ? ' ' : ', ') : '') + c.textContent;
       ta.value = ta.value.slice(0, MAX);
       count();
+      commit(true);
       ta.focus();
     });
     document.getElementById('back').onclick = () => { commit(); if (step === 0) location.href = 'idea.html'; else { step--; render(); } };

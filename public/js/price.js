@@ -92,7 +92,8 @@ if (typeof document !== 'undefined' && ['cost', 'price', 'breakeven', 'compare']
       ${label(t('price.margin'), `<input id="margin" name="margin" type="range" min="10" max="60" value="${draft.margin}">`)}
       <p class="muted">${esc(t('price.margin_note'))}</p>
       <div class="metric-grid" id="price-results" aria-live="polite"></div>
-      <button class="btn-pill solid" type="submit">${esc(t('price.use'))}</button>
+      <div class="actions"><button class="btn-pill solid" type="submit">${esc(t('price.use'))}</button>
+        <button class="btn-pill" type="button" id="print-label">${esc(t('price.print_label'))}</button></div>
     </form>`;
   }
 
@@ -106,6 +107,34 @@ if (typeof document !== 'undefined' && ['cost', 'price', 'breakeven', 'compare']
       [t('price.selling'), money(rounded)],
       [t('price.profit'), money(rounded - Price.cost(draft))],
     ]);
+  }
+
+  function printLabel() {
+    if (typeof qrcode !== 'function') return;
+    const selling = draft.price || Price.roundedPrice(Price.suggested(Price.cost(draft), draft.margin));
+    if (!selling) return notice(t('price.add_price'));
+    const qr = qrcode(0, 'M');
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    qr.addData([draft.name, draft.unit, money(selling)].filter(Boolean).join('\n'), 'Byte');
+    qr.make();
+    const sheet = document.createElement('div');
+    sheet.className = 'standalone-price-label';
+    const image = document.createElement('img');
+    image.src = qr.createDataURL(4, 16);
+    image.alt = t('price.qr');
+    sheet.append(image);
+    for (const [type, value] of [['strong', draft.name], ['span', draft.unit], ['b', money(selling)]]) {
+      const field = document.createElement(type);
+      field.textContent = value;
+      sheet.append(field);
+    }
+    document.body.append(sheet);
+    document.body.classList.add('printing-label');
+    addEventListener('afterprint', () => {
+      sheet.remove();
+      document.body.classList.remove('printing-label');
+    }, { once: true });
+    image.decode().then(() => window.print());
   }
 
   const metrics = values => values.map(([name, value]) =>
@@ -169,7 +198,8 @@ if (typeof document !== 'undefined' && ['cost', 'price', 'breakeven', 'compare']
   }
 
   function render(root, page) {
-    if (!draft) select(Store.get('current-product') || Store.list('products')[0]?.id);
+    if (!draft) select(new URLSearchParams(location.search).has('new') ? undefined :
+      Store.get('current-product') || Store.list('products')[0]?.id);
     if (page !== 'cost' && !selected && Store.list('products').length && !draft.name) select(Store.list('products')[0].id);
     chart?.destroy();
     chart = null;
@@ -183,7 +213,7 @@ if (typeof document !== 'undefined' && ['cost', 'price', 'breakeven', 'compare']
     root.querySelector('#product').onchange = event => {
       select(event.target.value || undefined);
       Store.put('current-product', selected || null);
-      if (!selected && page !== 'cost') { location.href = 'cost.html'; return; }
+      if (!selected && page !== 'cost') { location.href = 'cost.html?new=1'; return; }
       render(root, page);
     };
     if (locked) return;
@@ -213,6 +243,7 @@ if (typeof document !== 'undefined' && ['cost', 'price', 'breakeven', 'compare']
       if (persist()) render(root, page);
     };
     form.onclick = event => {
+      if (event.target.id === 'print-label') printLabel();
       if (event.target.id === 'add-cost' && draft.cost_items.length < 30) {
         draft.cost_items.push({ kind: 'materials', label: '', amount: 0, hours: 0, rate: 0 }); render(root, page);
       }
@@ -228,7 +259,7 @@ if (typeof document !== 'undefined' && ['cost', 'price', 'breakeven', 'compare']
   }
 
   App.mount('price', render, { products: '/products', plan: '/plan' }).then(() => {
-    if (!selected && Store.list('products').length && !draft?.name) {
+    if (!selected && Store.list('products').length && !draft?.name && !new URLSearchParams(location.search).has('new')) {
       select(Store.list('products')[0].id); render(document.getElementById('app'), document.body.dataset.page);
     }
   });

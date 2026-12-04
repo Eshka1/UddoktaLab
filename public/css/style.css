@@ -247,6 +247,32 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2.5
 .workspace .sale-record { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .workspace .sale-record p { margin: 0; }
 .workspace .content-card > p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.workspace .steps a { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 640px) {
+  .workspace .steps { flex-wrap: wrap; }
+  .workspace .modnav a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131819; --card: #202625; --ink: #f3f6f4; --ink-2: #ced7d1; --ink-3: #a4b8ad;
+  --line: #52605a; --line-2: #a0b5a9; --soft: #283633; --ok: #9fe4c2; --alert: #ffb1a0;
+}
+[data-theme="dark"] .btn-pill, [data-theme="dark"] .icon-btn, [data-theme="dark"] .modnav,
+[data-theme="dark"] input:not([type="checkbox"]), [data-theme="dark"] select, [data-theme="dark"] textarea { background: var(--card); color: var(--ink); }
+[data-theme="dark"] .btn-pill.solid { background: #b6e3ce; color: #162d23; border-color: #b6e3ce; }
+[data-theme="dark"] .btn-pill.solid:hover { background: #dbf7e8; }
+[data-theme="dark"] .workspace #app-status { color: var(--ok); }
+.standalone-price-label { display: none; }
+@media print {
+  :root[data-theme="dark"] { color-scheme: light; --card: white; --soft: #f4f5f4; --ink: #333; --ink-2: #555; --line: #aaa; }
+  body.printing-label > :not(.standalone-price-label) { display: none !important; }
+  body.printing-label .standalone-price-label {
+    display: inline-grid; grid-template-columns: 32mm auto; gap: 0 3mm; align-items: center;
+    border: 1px solid #111; border-radius: 3mm; padding: 2mm; color: #111; background: white; min-width: 63mm;
+  }
+  .standalone-price-label img { width: 32mm; grid-row: span 3; }
+  .standalone-price-label b { font-size: 1.4rem; }
+}
 .workspace #app-status { min-height: 1.4em; color: #145843; margin-top: .6rem; }
 .ul-toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: .92rem; z-index: 50; }
 

@@ -45,6 +45,10 @@
           <button class="btn-pill solid" type="button" id="pdf">${t('ex.pdf')}</button>
         </div>
         <p class="muted small">${t('ex.pdf_hint')}</p>
+        ${navigator.share && navigator.canShare ? `<div class="btn-row">
+          <label for="share-file">${t('ex.pick_file')}</label>
+          <input type="file" id="share-file" accept=".pdf,application/pdf">
+          <button class="btn-pill" type="button" id="share-pdf">${t('ex.share_pdf')}</button></div>` : ''}
         <div id="note"></div>
         <div id="compare"></div>
       </div>
@@ -79,6 +83,13 @@
 
     document.getElementById('polish').onclick = polish;
     document.getElementById('pdf').onclick = () => { document.title = 'UddoktaLab-plan'; window.print(); };
+    const share = document.getElementById('share-pdf');
+    if (share) share.onclick = async () => {
+      const file = document.getElementById('share-file').files[0];
+      if (!file || !navigator.canShare({ files: [file] })) return note('ex.share_unavailable');
+      try { await navigator.share({ files: [file], title: t('ex.sheet_title') }); }
+      catch (error) { if (error.name !== 'AbortError') note('ex.share_unavailable'); }
+    };
     drawCompare();
   }
 
