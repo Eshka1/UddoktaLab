@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UddoktaLab · Idea checker</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<main class="shell">
+  <header data-plan-header data-step="idea"></header>
+  <section id="app" aria-live="polite"></section>
+</main>
+<script src="../js/i18n.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/plan.js"></script>
+<script>
+  const app = document.getElementById('app');
+  const t = (k, v) => I18n.t(k, v);
+  const num = n => n.toLocaleString(I18n.lang === 'bn' ? 'bn-BD' : 'en');
+  const TOTAL = Plan.QUESTIONS.length;
+  let step = null;   // -1 intro, 0..7 a question, 8 result
+  let answers = {};
+
+  function render() {
+    if (step === null) {
+      const p = Plan.get();
+      answers = { ...(p.idea_answers || {}) };
+      step = typeof p.idea_score === 'number' ? TOTAL : -1;
+    }
+    if (step === -1) intro();
+    else if (step < TOTAL) question();
+    else result();
+  }
+
+  function intro() {
+    app.innerHTML = `
+      <div class="wizard py-4">
+        <h1>${t('idea.title')}</h1>
+        <p class="muted mb-4">${t('idea.lead')}</p>
+        <button class="btn-pill solid big" id="go">${t('idea.start')}</button>
+      </div>`;
+    document.getElementById('go').onclick = () => { answers = {}; step = 0; render(); };
+  }
+
+  function question() {
+    const q = Plan.QUESTIONS[step];
+    app.innerHTML = `
+      <div class="wizard">
+        <div class="q-count">${t('idea.count', { n: num(step + 1), total: num(TOTAL) })}</div>
+        <div class="progress-line"><span style="width:${step / TOTAL * 100}%"></span></div>
+        <h2 class="q-title" id="qt">${t('idea.' + q.id)}</h2>
+        <div class="choices" role="radiogroup" aria-labelledby="qt">
+          ${['yes', 'unsure', 'no'].map(a => `
+            <button type="button" class="choice ${answers[q.id] === a ? 'on' : ''}" role="radio"
+                    aria-checked="${answers[q.id] === a}" data-a="${a}"><span class="dot"></span>${t('ans.' + a)}</button>`).join('')}
+        </div>
+        <button class="btn-pill ghost" type="button" id="back">← ${t('btn.back')}</button>
+      </div>`;
+    app.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+      answers[q.id] = b.dataset.a;
+      app.querySelectorAll('.choice').forEach(x => x.classList.toggle('on', x === b));
+      setTimeout(() => { step++; if (step === TOTAL) finish(); render(); }, 160); // brief highlight, then next
+    });
+    document.getElementById('back').onclick = () => { step--; render(); };
+    app.querySelector('.choice').focus();
+  }
+
+  async function finish() {
+    const { score } = Plan.score(answers);
+    const synced = await Plan.save({ idea_score: score, idea_answers: answers });
+    if (!synced) Plan.toast(t('save.offline'));
+    Plan.header(document.querySelector('[data-plan-header]')); // tick the step
+  }
+
+  function result() {
+    const { score, weakest } = Plan.score(answers);
+    const level = score >= 75 ? 'high' : score >= 50 ? 'mid' : 'low';
+    app.innerHTML = `
+      <div class="grid-2">
+        <div class="panel">
+          <div class="muted">${t('idea.result_title')}</div>
+          <div class="score mt-2">${num(score)}<small> / ${num(100)}</small></div>
+          <div class="meter" role="img" aria-label="${score} / 100"><span style="width:${score}%"></span></div>
+          <p class="mb-0">${t('idea.level_' + level)}</p>
+        </div>
+        <div class="panel">
+          <h3>${t('idea.fix_title')}</h3>
+          ${weakest.length ? weakest.map((id, i) => `
+            <div class="tip"><span class="n">${num(i + 1)}</span>
+              <div><b>${t('idea.' + id)}</b><div class="muted small">${t('idea.tip.' + id)}</div></div>
+            </div>`).join('') : `<p>${t('idea.all_good')}</p>`}
+        </div>
+      </div>
+      <div class="btn-row mt-4">
+        <a class="btn-pill solid big" href="builder.html">${t('idea.build')} →</a>
+        <button class="btn-pill" type="button" id="again">${t('idea.again')}</button>
+      </div>`;
+    document.getElementById('again').onclick = () => { answers = {}; step = 0; render(); };
+  }
+
+  Plan.init(render);
+</script>
+</body>
+</html>

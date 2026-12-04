@@ -1,0 +1,31 @@
+{
+  "idea_score": 62,
+  "idea_answers": { "q1": "yes", "q2": "yes", "q3": "unsure", "q4": "yes", "q5": "unsure", "q6": "no", "q7": "unsure", "q8": "unsure" },
+  "canvas": {
+    "problem": "Working families in town want homemade pickle, but shop pickle tastes artificial and they don't trust what is inside.",
+    "customers": "Working families in Rangpur town, age 25 to 45, who want homemade food. Also neighbours in my village.",
+    "solution": "Homemade mango pickle in 400 g jars, made with fresh mangoes and mustard oil, no chemicals.",
+    "different": "Made at home in small batches from my mother's recipe; buyers can see how I make it on Facebook.",
+    "channels": "Facebook page, WhatsApp status and a weekly stall at the haat.",
+    "costs": "One-time ৳8,000 (jars, big pots, first stock). Monthly ৳2,000 (gas, phone and internet, stall and delivery).",
+    "income": "Selling jars at ৳170 each. Later, bigger jars as Eid gifts.",
+    "numbers": "Jars sold each week, number of repeat buyers, profit per jar.",
+    "advantage": "My family's recipe and the trust of neighbours who already buy from me."
+  },
+  "market": {
+    "customers": { "age": "25_45", "place": "Rangpur town", "where": ["facebook", "haat"] },
+    "competitors": [
+      { "name": "Stall at the haat", "price": 150, "quality": "same", "good": "cheap and always there" },
+      { "name": "Facebook home cook", "price": 180, "quality": "high", "good": "nice photos and fast delivery" },
+      { "name": "Shop brand jar", "price": 200, "quality": "low", "good": "sold in every shop" }
+    ]
+  },
+  "costs": [
+    { "name": "Jars", "amount": 3000, "type": "one_time" },
+    { "name": "Big pots", "amount": 2000, "type": "one_time" },
+    { "name": "First stock", "amount": 3000, "type": "one_time" },
+    { "name": "Gas", "amount": 600, "type": "monthly" },
+    { "name": "Phone and internet", "amount": 400, "type": "monthly" },
+    { "name": "Stall and delivery", "amount": 1000, "type": "monthly" }
+  ]
+}
