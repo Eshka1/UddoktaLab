@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UddoktaLab · Know your market</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<main class="shell">
+  <header data-plan-header data-step="market"></header>
+  <section id="app"></section>
+</main>
+<script src="../js/i18n.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/plan.js"></script>
+<script>
+  const app = document.getElementById('app');
+  const t = (k, v) => I18n.t(k, v);
+  const esc = Plan.esc;
+  const AGES = ['under18', '18_25', '25_45', '45plus', 'all'];
+  const WHERE = ['haat', 'facebook', 'whatsapp', 'neighbours', 'shops', 'online'];
+  let warned = false;
+
+  const market = () => {
+    const m = Plan.get().market || {};
+    return { customers: { age: '', place: '', where: [], ...(m.customers || {}) }, competitors: m.competitors || [] };
+  };
+
+  function save(m) {
+    Plan.save({ market: m }).then(ok => { if (!ok && !warned) { warned = true; Plan.toast(t('save.offline')); } });
+    drawSummary();
+  }
+
+  function drawSummary() {
+    const p = Plan.get();
+    const hasDiff = (p.polished || {}).different || (p.canvas || {}).different;
+    document.getElementById('summary').innerHTML = `
+      <h2>${t('mk.diff_title')}</h2>
+      ${Plan.marketSummary(p).map(l => `<p>${esc(l)}</p>`).join('')}
+      ${hasDiff ? '' : `<a class="btn-pill" href="builder.html?step=3">${t('mk.edit_diff')} →</a>`}`;
+  }
+
+  function render() {
+    const m = market();
+    const c = m.customers;
+    const comps = m.competitors;
+    app.innerHTML = `
+      <h1>${t('mk.title')}</h1>
+      <p class="muted">${t('mk.lead')}</p>
+      <div class="grid-2">
+        <div>
+          <div class="panel">
+            <h2>${t('mk.cust_title')}</h2>
+            <div class="field">
+              <label for="age">${t('mk.age')}</label>
+              <select id="age"><option value="">${t('age.pick')}</option>
+                ${AGES.map(a => `<option value="${a}" ${c.age === a ? 'selected' : ''}>${t('age.' + a)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="place">${t('mk.place')}</label>
+              <input id="place" maxlength="120" value="${esc(c.place)}" placeholder="${esc(t('mk.place_ph'))}">
+            </div>
+            <div class="fw-medium mb-1" id="whereL">${t('mk.where')}</div>
+            <div class="chips" role="group" aria-labelledby="whereL">
+              ${WHERE.map(w => `<button type="button" class="chip ${c.where.includes(w) ? 'on' : ''}" aria-pressed="${c.where.includes(w)}" data-w="${w}">${t('where.' + w)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>${t('mk.comp_title')}</h2>
+            <p class="muted small">${t('mk.comp_lead')}</p>
+            <div>
+              ${comps.map((x, i) => `
+                <div class="row-item">
+                  <div class="grow"><b>${esc(x.name)}</b>${typeof x.price === 'number' ? ' · ' + Plan.money(x.price) : ''}
+                    <div class="muted small">${t('q.' + x.quality)}${x.good ? ' · ' + esc(x.good) : ''}</div></div>
+                  <button class="del" type="button" data-del="${i}" aria-label="✕ ${esc(x.name)}">×</button>
+                </div>`).join('')}
+            </div>
+            ${comps.length < 3 ? `
+              <form id="compForm" class="mt-3" novalidate>
+                <div class="field"><label for="cn">${t('mk.comp_name')}</label>
+                  <input id="cn" maxlength="60" placeholder="${esc(t('mk.comp_name_ph'))}"></div>
+                <div class="grid-2">
+                  <div class="field"><label for="cp">${t('mk.comp_price')}</label>
+                    <input id="cp" type="number" inputmode="decimal" min="0" max="10000000"></div>
+                  <div class="field"><label for="cq">${t('mk.comp_quality')}</label>
+                    <select id="cq">${['low', 'same', 'high'].map(q => `<option value="${q}" ${q === 'same' ? 'selected' : ''}>${t('q.' + q)}</option>`).join('')}</select></div>
+                </div>
+                <div class="field"><label for="cg">${t('mk.comp_good')}</label>
+                  <input id="cg" maxlength="200" placeholder="${esc(t('mk.comp_good_ph'))}"></div>
+                <p class="error" id="cerr" role="alert"></p>
+                <button class="btn-pill" type="submit">${t('mk.comp_add')}</button>
+              </form>` : `<p class="muted small mt-3 mb-0">${t('mk.comp_max')}</p>`}
+          </div>
+        </div>
+        <div class="panel align-self-start" id="summary" aria-live="polite"></div>
+      </div>
+      <div class="btn-row mt-4"><a class="btn-pill solid big" href="costs.html">${t('mk.next')} →</a></div>`;
+
+    drawSummary();
+    const $ = id => document.getElementById(id);
+    $('age').onchange = e => { const m = market(); m.customers.age = e.target.value; save(m); };
+    $('place').onchange = e => { const m = market(); m.customers.place = e.target.value.trim(); save(m); };
+    app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+      const m = market();
+      const w = b.dataset.w;
+      m.customers.where = m.customers.where.includes(w) ? m.customers.where.filter(x => x !== w) : [...m.customers.where, w];
+      b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on'));
+      save(m);
+    });
+    app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      const m = market(); m.competitors.splice(+b.dataset.del, 1); save(m); render();
+    });
+    const form = $('compForm');
+    if (form) form.onsubmit = e => {
+      e.preventDefault();
+      const name = $('cn').value.trim();
+      if (!name) { $('cerr').textContent = t('mk.comp_err'); return $('cn').focus(); }
+      const price = $('cp').value === '' ? null : Math.max(0, Math.min(10000000, Number($('cp').value)));
+      const m = market();
+      m.competitors.push({ name, price, quality: $('cq').value, good: $('cg').value.trim() });
+      save(m); render();
+    };
+  }
+
+  Plan.init(render);
+</script>
+</body>
+</html>

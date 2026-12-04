@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UddoktaLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <a class="brand" href="index.html">UddoktaLab</a>
+    <div class="tools">
+      <button class="icon-btn" type="button" id="langBtn">EN</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1 data-i18n="landing.title">Let's map out your business.</h1>
+      <p class="lead" data-i18n="landing.lead"></p>
+
+      <!-- Start: guest is the big, obvious button for judges -->
+      <div id="start">
+        <button class="btn-pill solid big" type="button" id="guestBtn" data-i18n="auth.guest">Try as guest</button>
+        <p class="muted small mt-2 mb-4" data-i18n="auth.guest_note"></p>
+        <div class="btn-row">
+          <button class="btn-pill" type="button" data-open="login" data-i18n="auth.login">Log in</button>
+          <button class="btn-pill" type="button" data-open="register" data-i18n="auth.register">Create account</button>
+        </div>
+      </div>
+
+      <form id="authForm" class="form-card hidden" novalidate>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="login" data-i18n="auth.login"></button>
+          <button type="button" role="tab" data-tab="register" data-i18n="auth.register"></button>
+        </div>
+        <div class="field">
+          <label for="phone" data-i18n="auth.phone"></label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" required data-i18n-ph="auth.phone_ph">
+        </div>
+        <div class="field" id="nameField">
+          <label for="name" data-i18n="auth.name"></label>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="60" data-i18n-ph="auth.name_ph">
+        </div>
+        <div class="field">
+          <label for="pin" data-i18n="auth.pin"></label>
+          <input id="pin" name="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="current-password" required data-i18n-ph="auth.pin_ph">
+        </div>
+        <p class="error" id="err" role="alert"></p>
+        <div class="btn-row">
+          <button class="btn-pill solid" type="submit" id="submitBtn"></button>
+          <button class="btn-pill ghost" type="button" id="cancelBtn" data-i18n="btn.back"></button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Original line-art: notebook, pencil and a jar -->
+    <svg class="art" viewBox="0 0 320 300" fill="none" stroke="#444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 284 H310" stroke="#cfcfcf"/>
+      <rect x="72" y="50" width="150" height="206" rx="12" fill="#4a4a4a" stroke="none"/>
+      <rect x="62" y="40" width="150" height="206" rx="12" fill="#fff"/>
+      <g fill="#fff"><circle cx="86" cy="40" r="6"/><circle cx="110" cy="40" r="6"/><circle cx="134" cy="40" r="6"/><circle cx="158" cy="40" r="6"/><circle cx="182" cy="40" r="6"/></g>
+      <rect x="82" y="80" width="16" height="16" rx="3"/><path d="M85 88 l4 4 l7 -9"/><path d="M108 88 H190"/>
+      <rect x="82" y="118" width="16" height="16" rx="3"/><path d="M85 126 l4 4 l7 -9"/><path d="M108 126 H178"/>
+      <rect x="82" y="156" width="16" height="16" rx="3"/><path d="M108 164 H186"/>
+      <path d="M108 196 H168" stroke="#bbb"/><path d="M108 214 H150" stroke="#bbb"/>
+      <path d="M232 236 L280 124 L296 131 L248 243 Z" fill="#fff"/><path d="M232 236 L248 243 L236 258 Z" fill="#fff"/><path d="M276 133 L292 140"/>
+      <rect x="30" y="182" width="50" height="14" rx="4" fill="#fff"/>
+      <rect x="24" y="196" width="62" height="84" rx="14" fill="#fff"/>
+      <rect x="34" y="222" width="42" height="28" rx="5" fill="#4a4a4a" stroke="none"/>
+      <path d="M42 232 H68 M42 240 H60" stroke="#fff" stroke-width="2"/>
+    </svg>
+  </section>
+</main>
+
+<script src="js/i18n.js"></script>
+<script src="js/api.js"></script>
+<script src="js/store.js"></script>
+<script>
+  // If already signed in, go straight in.
+  if (API.token()) location.replace('dashboard.html');
+
+  const $ = id => document.getElementById(id);
+  const form = $('authForm');
+  let mode = 'login';
+
+  function setMode(m) {
+    mode = m;
+    $('start').classList.add('hidden');
+    form.classList.remove('hidden');
+    form.querySelectorAll('[data-tab]').forEach(b => {
+      b.classList.toggle('on', b.dataset.tab === m);
+      b.setAttribute('aria-selected', b.dataset.tab === m);
+    });
+    $('nameField').classList.toggle('hidden', m !== 'register');
+    $('pin').autocomplete = m === 'register' ? 'new-password' : 'current-password';
+    $('submitBtn').textContent = I18n.t(m === 'register' ? 'auth.submit_register' : 'auth.submit_login');
+    $('err').textContent = '';
+    $('phone').focus();
+  }
+
+  const showError = code => { $('err').textContent = I18n.t('auth.err.' + code) === 'auth.err.' + code ? I18n.t('auth.err.generic') : I18n.t('auth.err.' + code); };
+
+  function enter(data) {
+    API.setSession(data.token, data.user);
+    if (data.user.language && data.user.language !== I18n.lang) localStorage.setItem('ul:lang', data.user.language);
+    location.href = 'dashboard.html';
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const phone = $('phone').value.trim(), pin = $('pin').value.trim(), name = $('name').value.trim();
+    // quick checks before the network round trip (server checks again)
+    if (!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ''))) return showError('invalid_phone');
+    if (mode === 'register' && !name) return showError('invalid_name');
+    if (!/^\d{4}$/.test(pin)) return showError('invalid_pin');
+    $('submitBtn').disabled = true;
+    try {
+      const body = mode === 'register' ? { phone, pin, name, language: I18n.lang } : { phone, pin };
+      enter(await API.call('POST', '/auth/' + mode, body));
+    } catch (err) {
+      showError(err.status === 0 ? 'offline' : (err.data && err.data.error) || 'generic');
+    } finally {
+      $('submitBtn').disabled = false;
+    }
+  });
+
+  $('guestBtn').onclick = async () => {
+    $('guestBtn').disabled = true;
+    let session;
+    try {
+      session = await API.call('POST', '/auth/guest', { language: I18n.lang });
+    } catch {
+      // No server (offline, or static hosting): guest still works, data stays on this phone.
+      session = { token: API.OFFLINE, user: { id: 'offline-guest', name: '', language: I18n.lang, is_guest: true } };
+    }
+    API.setSession(session.token, session.user);
+    try {
+      const demo = await (await fetch('plan/demo-plan.json')).json();
+      Store.onPush('plan', p => API.call('PUT', '/plan', demo)); // first upload of the sample plan
+      await Store.save('plan', demo);
+    } catch { /* demo data is a nice-to-have */ }
+    location.href = 'dashboard.html';
+  };
+
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => setMode(b.dataset.open));
+  form.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setMode(b.dataset.tab));
+  $('cancelBtn').onclick = () => { form.classList.add('hidden'); $('start').classList.remove('hidden'); };
+  $('pin').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+
+  const drawLang = () => {
+    $('langBtn').textContent = I18n.lang === 'bn' ? 'EN' : 'বাংলা';
+    if (!form.classList.contains('hidden')) $('submitBtn').textContent = I18n.t(mode === 'register' ? 'auth.submit_register' : 'auth.submit_login');
+  };
+  $('langBtn').onclick = () => I18n.set(I18n.lang === 'bn' ? 'en' : 'bn');
+  document.addEventListener('langchange', drawLang);
+  I18n.load().then(drawLang);
+</script>
+</body>
+</html>
