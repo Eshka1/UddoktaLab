@@ -6,11 +6,18 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 from pypdf import PdfReader
+from flask import send_from_directory
 from werkzeug.serving import make_server
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "api"))
 from index import app
+
+
+@app.get("/static-demo/")
+@app.get("/static-demo/<path:name>")
+def static_demo(name="index.html"):
+    return send_from_directory(ROOT / "public", name)
 
 
 def check(browser, playwright, device, output=None):
@@ -26,6 +33,10 @@ def check(browser, playwright, device, output=None):
     page.locator("#guestBtn").click()
     expect(page.get_by_role("heading", name="Shathi’s mango pickle business")).to_be_visible()
     expect(page.get_by_text("Aim to sell about 8 units", exact=False)).to_be_visible()
+    theme = page.get_by_role("button", name="Toggle dark mode")
+    theme.click()
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    theme.click()
     page.evaluate("navigator.serviceWorker.ready")
     page.wait_for_function("navigator.serviceWorker.controller !== null")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -42,6 +53,12 @@ def check(browser, playwright, device, output=None):
     expect(page.locator("#profit-chart")).to_be_visible()
     if output:
         page.screenshot(path=str(output / "breakeven.png"), full_page=True)
+    page.goto(site + "/price/price.html")
+    page.evaluate("window.print = () => { window.labelPrinted = true; }")
+    page.get_by_role("button", name="Print QR price label").click()
+    page.wait_for_function("window.labelPrinted === true")
+    assert page.locator(".standalone-price-label img").get_attribute("src").startswith("data:image/")
+    page.goto(site + "/price/breakeven.html")
     context.set_offline(True)
     page.reload()
     expect(page.locator("#connection")).to_contain_text("Offline")
@@ -87,6 +104,19 @@ def check(browser, playwright, device, output=None):
     print(device + ": passed")
 
 
+def check_static_fallback(browser):
+    page = browser.new_page(viewport={"width": 360, "height": 760})
+    page.goto("http://127.0.0.1:5127/static-demo/")
+    expect(page.locator("#langBtn")).to_have_text("EN")
+    page.locator("#guestBtn").click()
+    expect(page.get_by_role("heading", name="শাথীর আমের আচারের ব্যবসা")).to_be_visible()
+    assert page.evaluate("API.isOffline()")
+    page.goto("http://127.0.0.1:5127/static-demo/price/breakeven.html")
+    expect(page.locator("#break-results")).to_contain_text("৩৪")
+    page.close()
+    print("Static subdirectory and Bangla guest fallback: passed")
+
+
 if __name__ == "__main__":
     os.environ["SECRET_KEY"] = "local-browser-check"
     os.environ.pop("MONGODB_URI", None)
@@ -101,6 +131,7 @@ if __name__ == "__main__":
             try:
                 check(browser, playwright, "Moto G4", output)
                 check(browser, playwright, "Pixel 5")
+                check_static_fallback(browser)
             finally:
                 browser.close()
     finally:

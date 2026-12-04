@@ -47,7 +47,8 @@ def template_answer(task, fields, lang):
     if task not in ("caption", "listing"):
         return {"fallback": True}
     copy = templates()[lang]
-    values = {**fields, "points": ", ".join(fields["points"]) or copy["default_points"]}
+    values = {**fields, "price": f"{fields['price']:.2f}".rstrip("0").rstrip("."),
+              "points": ", ".join(fields["points"]) or copy["default_points"]}
     goal = GOALS.index(fields["goal"])
     if task == "caption":
         indices = [goal * 2, goal * 2 + 1, (goal * 2 + 2) % len(copy["captions"])]

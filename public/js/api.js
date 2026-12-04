@@ -3,12 +3,14 @@
 const API = (() => {
   const ROOT = new URL('..', document.currentScript.src).href; // the public/ folder, works on any host
   const OFFLINE = 'offline-guest'; // token used when the guest started with no server (static fallback)
+  document.documentElement.dataset.theme = localStorage.getItem('ul:theme') || 'light';
 
   const token = () => localStorage.getItem('ul:token');
   const user = () => { try { return JSON.parse(localStorage.getItem('ul:user')) || null; } catch { return null; } };
 
   function clearUserData() {
-    Object.keys(localStorage).filter(k => k.startsWith('ul:') && k !== 'ul:lang' && !k.startsWith('ul:words:'))
+    Object.keys(localStorage).filter(k => k.startsWith('ul:') &&
+      !['ul:lang', 'ul:theme'].includes(k) && !k.startsWith('ul:words:'))
       .forEach(k => localStorage.removeItem(k));
   }
 
