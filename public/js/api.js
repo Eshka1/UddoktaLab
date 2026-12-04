@@ -8,12 +8,13 @@ const API = (() => {
   const user = () => { try { return JSON.parse(localStorage.getItem('ul:user')) || null; } catch { return null; } };
 
   function clearUserData() {
-    Object.keys(localStorage).filter(k => k.startsWith('ul:') && k !== 'ul:lang').forEach(k => localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k => k.startsWith('ul:') && k !== 'ul:lang' && !k.startsWith('ul:words:'))
+      .forEach(k => localStorage.removeItem(k));
   }
 
-  function setSession(tok, u) {
+  function setSession(tok, u, preserve = false) {
     const prev = user();
-    if (!prev || prev.id !== u.id) clearUserData(); // shared phones: never show the last person's data
+    if (!preserve && (!prev || prev.id !== u.id)) clearUserData();
     localStorage.setItem('ul:token', tok);
     localStorage.setItem('ul:user', JSON.stringify(u));
   }
@@ -25,7 +26,7 @@ const API = (() => {
     const timer = setTimeout(() => ctl.abort(), 10000); // slow 3G: give up after 10 s
     let res;
     try {
-      res = await fetch('/api' + path, {
+      res = await fetch(new URL('api' + path, ROOT), {
         method,
         headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) },
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -43,15 +44,27 @@ const API = (() => {
   }
 
   function logout(force) {
-    const pending = Object.keys(localStorage).some(k => k.startsWith('ul:pending:'));
-    if (!force && pending && !confirm(window.I18n ? I18n.t('auth.logout_unsynced') : 'Unsynced changes will be lost. Log out?')) return;
+    const pending = Object.keys(localStorage).some(k => k.startsWith('ul:pending:')) ||
+      (typeof Store !== 'undefined' && Store.queue().length);
+    if (!force && pending && !confirm(typeof I18n !== 'undefined' ? I18n.t('auth.logout_unsynced') : 'Unsynced changes will be lost. Log out?')) return;
     clearUserData();
     location.href = ROOT + 'index.html';
   }
 
   function requireLogin() {
-    if (!token()) location.replace(ROOT + 'index.html');
+    if (!token()) { location.replace(ROOT + 'index.html'); return false; }
+    return true;
   }
 
-  return { ROOT, OFFLINE, token, user, setSession, call, logout, requireLogin, isOffline: () => token() === OFFLINE };
+  let guestUpgrade;
+  function reconnectGuest() {
+    if (!navigator.onLine || token() !== OFFLINE) return Promise.resolve();
+    guestUpgrade ||= call('POST', '/auth/guest', { language: localStorage.getItem('ul:lang') || 'bn' })
+      .then(session => { if (token() === OFFLINE) setSession(session.token, session.user, true); })
+      .catch(() => {})
+      .finally(() => { guestUpgrade = null; });
+    return guestUpgrade;
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(new URL('sw.js', ROOT)).catch(() => {});
+  return { ROOT, OFFLINE, token, user, setSession, call, logout, requireLogin, reconnectGuest, isOffline: () => token() === OFFLINE };
 })();

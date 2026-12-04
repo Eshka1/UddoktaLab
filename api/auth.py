@@ -12,10 +12,13 @@ from datetime import datetime, timedelta, timezone
 from functools import wraps
 
 from flask import Blueprint, g, jsonify, request
+from bson import ObjectId
 from itsdangerous import BadSignature, URLSafeTimedSerializer
+from pymongo.errors import DuplicateKeyError
+from werkzeug.exceptions import ServiceUnavailable
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from db import get_db
+from db import GUEST_LIFETIME, get_db
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -33,7 +36,7 @@ def _now():
 def _serializer():
     secret = os.environ.get("SECRET_KEY")
     if not secret:
-        raise RuntimeError("SECRET_KEY is not set")
+        raise ServiceUnavailable("Session signing is unavailable")
     return URLSafeTimedSerializer(secret, salt="uddoktalab-auth")
 
 
@@ -50,6 +53,10 @@ def require_auth(fn):
         try:
             data = _serializer().loads(header[7:], max_age=TOKEN_MAX_AGE)
         except BadSignature:  # also covers SignatureExpired
+            return jsonify(error="session expired, please log in again"), 401
+        if not ObjectId.is_valid(data.get("uid")) or not get_db().users.find_one(
+            {"_id": ObjectId(data["uid"])}, {"_id": 1}
+        ):
             return jsonify(error="session expired, please log in again"), 401
         g.user_id = data["uid"]
         return fn(*args, **kwargs)
@@ -84,7 +91,8 @@ def _session(user, status=200):
 
 @bp.post("/register")
 def register():
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    body = body if isinstance(body, dict) else {}
     phone = _clean_phone(body.get("phone"))
     name = str(body.get("name") or "").strip()
     pin = str(body.get("pin") or "")
@@ -110,13 +118,17 @@ def register():
         "locked_until": None,
         "created_at": _now(),
     }
-    user["_id"] = users.insert_one(user).inserted_id
+    try:
+        user["_id"] = users.insert_one(user).inserted_id
+    except DuplicateKeyError:
+        return jsonify(error="phone_taken"), 409
     return _session(user, 201)
 
 
 @bp.post("/login")
 def login():
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    body = body if isinstance(body, dict) else {}
     phone = _clean_phone(body.get("phone"))
     pin = str(body.get("pin") or "")
     users = get_db().users
@@ -128,7 +140,7 @@ def login():
         if user:
             fails = user.get("failed_logins", 0) + 1
             lock = _now() + timedelta(minutes=LOCK_MINUTES) if fails >= MAX_FAILS else None
-            users.update_one({"_id": user["_id"]},
+            users.update_one({"_id": user["_id"], "failed_logins": user.get("failed_logins", 0), "locked_until": user.get("locked_until")},
                              {"$set": {"failed_logins": 0 if lock else fails, "locked_until": lock}})
         return jsonify(error="wrong_login"), 401  # same message for unknown phone and wrong PIN
 
@@ -138,7 +150,10 @@ def login():
 
 @bp.post("/guest")
 def guest():
-    body = request.get_json(silent=True) or {}
-    user = {"name": "", "language": _language(body.get("language")), "is_guest": True, "created_at": _now()}
+    body = request.get_json(silent=True)
+    body = body if isinstance(body, dict) else {}
+    created_at = _now()
+    user = {"name": "", "language": _language(body.get("language")), "is_guest": True,
+            "created_at": created_at, "expires_at": created_at + GUEST_LIFETIME}
     user["_id"] = get_db().users.insert_one(user).inserted_id
     return _session(user, 201)
