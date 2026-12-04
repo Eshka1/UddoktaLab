@@ -103,7 +103,7 @@
       }
       drawCompare();
     } catch (e) {
-      note(e.status === 0 ? 'ex.polish_offline' : 'ex.polish_soon'); // 404 until the gateway is merged
+      note(e.status === 0 ? 'ex.polish_offline' : 'ex.polish_soon');
     } finally {
       btn.disabled = false;
       btn.textContent = '✦ ' + t('ex.polish');

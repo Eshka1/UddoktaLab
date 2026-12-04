@@ -91,6 +91,7 @@ def _session(user, status=200):
 
 @bp.post("/register")
 def register():
+    _serializer()
     body = request.get_json(silent=True)
     body = body if isinstance(body, dict) else {}
     phone = _clean_phone(body.get("phone"))
@@ -137,11 +138,16 @@ def login():
     if user and user.get("locked_until") and user["locked_until"] > _now():
         return jsonify(error="locked"), 429
     if not user or not check_password_hash(user["pin_hash"], pin):
-        if user:
+        while user:
+            if user.get("locked_until") and user["locked_until"] > _now():
+                return jsonify(error="locked"), 429
             fails = user.get("failed_logins", 0) + 1
             lock = _now() + timedelta(minutes=LOCK_MINUTES) if fails >= MAX_FAILS else None
-            users.update_one({"_id": user["_id"], "failed_logins": user.get("failed_logins", 0), "locked_until": user.get("locked_until")},
-                             {"$set": {"failed_logins": 0 if lock else fails, "locked_until": lock}})
+            updated = users.update_one({"_id": user["_id"], "failed_logins": user.get("failed_logins", 0), "locked_until": user.get("locked_until")},
+                                       {"$set": {"failed_logins": 0 if lock else fails, "locked_until": lock}})
+            if updated.matched_count:
+                break
+            user = users.find_one({"_id": user["_id"]})
         return jsonify(error="wrong_login"), 401  # same message for unknown phone and wrong PIN
 
     users.update_one({"_id": user["_id"]}, {"$set": {"failed_logins": 0, "locked_until": None}})
@@ -150,10 +156,22 @@ def login():
 
 @bp.post("/guest")
 def guest():
+    from seed import seed_guest
+
+    _serializer()
     body = request.get_json(silent=True)
     body = body if isinstance(body, dict) else {}
     created_at = _now()
     user = {"name": "", "language": _language(body.get("language")), "is_guest": True,
             "created_at": created_at, "expires_at": created_at + GUEST_LIFETIME}
     user["_id"] = get_db().users.insert_one(user).inserted_id
+    try:
+        seed_guest(str(user["_id"]), user["language"])
+    except Exception:
+        # A partial demo must not be returned as a usable session.
+        database = get_db()
+        database.users.delete_one({"_id": user["_id"]})
+        for collection in ("plans", "products", "content"):
+            database[collection].delete_many({"user_id": str(user["_id"])})
+        raise
     return _session(user, 201)

@@ -1,0 +1,78 @@
+{
+  "id": "facebook",
+  "bn": {
+    "title": "ফেসবুকে ব্যবসার পেজ",
+    "paragraphs": [
+      "পেজের নাম ও প্রোফাইল ছবিতে যেন ব্যবসা চেনা যায়। বর্ণনায় কোন এলাকায় বিক্রি করেন, সময় এবং অর্ডারের উপায় লিখুন। ব্যক্তিগত তথ্যের বদলে ব্যবসার যোগাযোগ ব্যবহার করুন।",
+      "প্রথম পোস্টে পণ্যের সামনের ছবি, মাপ ও দাম দিন। দ্বিতীয় পোস্টে কীভাবে বানান দেখান। তৃতীয় পোস্টে অনুমতি নিয়ে ক্রেতার মতামত দিন। একটি স্পষ্ট কাজ বলুন, যেমন মেসেজ করে অর্ডার।",
+      "এক সপ্তাহ দেখে নিন কোন পোস্ট থেকে আসল প্রশ্ন বা অর্ডার এলো। তারিখ ও অর্ডারের সংখ্যা লিখুন। শুধু লাইক বেশি হলেই পোস্ট ভালো বিক্রি এনেছে বলা যায় না।"
+    ],
+    "quiz": [
+      {
+        "question": "প্রথম পোস্টে কোনটি কাজে লাগে?",
+        "options": [
+          "শুধু ইমোজি",
+          "পণ্যের ছবি, মাপ ও দাম",
+          "অন্য পেজের ছবি"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "পেজে যোগাযোগের জন্য কী ব্যবহার করবেন?",
+        "options": [
+          "ব্যবসার যোগাযোগ",
+          "গোপন PIN",
+          "ক্রেতার নম্বর"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "পোস্টের কাজ বোঝার ভালো উপায় কী?",
+        "options": [
+          "শুধু লাইক",
+          "শুধু রং",
+          "প্রশ্ন ও অর্ডার গুনুন"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  "en": {
+    "title": "Set up a Facebook page",
+    "paragraphs": [
+      "Choose a page name and profile picture that identify the business. In the description, state your service area, hours and ordering method. Use a business contact channel.",
+      "Start with a product photo, unit and price. Follow with a behind-the-scenes post and a customer review shared with permission. Give buyers one clear action, such as messaging to order.",
+      "After one week, check which posts led to actual questions and orders. Write down dates and order counts. Likes can help people discover the page, but orders tell you more about sales."
+    ],
+    "quiz": [
+      {
+        "question": "What belongs in a first product post?",
+        "options": [
+          "Emoji only",
+          "Product photo, unit and price",
+          "Photos from another shop"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Which contact information should the page use?",
+        "options": [
+          "Business contact",
+          "Your secret PIN",
+          "A customer’s number"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "How can you tell whether a post led to sales?",
+        "options": [
+          "Count likes only",
+          "Check its colours",
+          "Track questions and orders"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+}
+

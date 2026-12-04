@@ -8,7 +8,7 @@ const Price = (() => {
   const breakEven = (fixed, unitCost, sellingPrice) => {
     const contribution = round(sellingPrice - unitCost);
     if (contribution <= 0) return null;
-    const month = Math.ceil(fixed / contribution - 1e-10);
+    const month = Math.ceil(Math.round(fixed * 100) / Math.round(contribution * 100));
     return { month, week: Math.ceil(month * 12 / 52), day: Math.ceil(month / 30), contribution };
   };
   function compare(price, samples) {
@@ -24,7 +24,7 @@ const Price = (() => {
 })();
 
 if (typeof module !== 'undefined') module.exports = Price;
-if (typeof document !== 'undefined') {
+if (typeof document !== 'undefined' && ['cost', 'price', 'breakeven', 'compare'].includes(document.body.dataset.page)) {
   const { esc, text, t, money, number, option, label, tabs, notice } = App;
   const types = ['materials', 'labour', 'packaging', 'transport', 'overhead'];
   const pages = ['cost', 'price', 'breakeven', 'compare'];
@@ -227,7 +227,7 @@ if (typeof document !== 'undefined') {
     update();
   }
 
-  App.mount('price', render, { products: '/products' }).then(() => {
+  App.mount('price', render, { products: '/products', plan: '/plan' }).then(() => {
     if (!selected && Store.list('products').length && !draft?.name) {
       select(Store.list('products')[0].id); render(document.getElementById('app'), document.body.dataset.page);
     }

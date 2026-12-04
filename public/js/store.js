@@ -85,4 +85,8 @@ const Store = {
     await Promise.all([this.flushQueue(), ...Object.keys(this._push).map(k => this.flush(k))]);
   },
 };
+Store.onPush('plan', async plan => {
+  const { user_id, updated_at, ...data } = plan || {};
+  if (Object.keys(data).length) await API.call('PUT', '/plan', data);
+});
 addEventListener('online', () => Store.reconnect());

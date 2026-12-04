@@ -1,0 +1,78 @@
+{
+  "id": "costs",
+  "bn": {
+    "title": "সব খরচ লিখুন",
+    "paragraphs": [
+      "একবারের খরচ, প্রতি মাসের স্থায়ী খরচ আর প্রতি পণ্যের খরচ আলাদা লিখলে হিসাব সহজ হয়। হাঁড়ি কিনতে একবার টাকা লাগে। স্টলের ভাড়া প্রতি মাসে লাগতে পারে। জার লাগে প্রতি এককে।",
+      "এক ব্যাচ বানাতে উপকরণে ৳৫০০ ও শ্রমে ৳৩০০ গেলে, বিক্রির উপযোগী ৮ জারের প্রতি জারে ৳১০০ পড়ে। এরপর জার ও লেবেল যোগ করুন। নষ্ট জার বাদ দিয়ে ভালো জারের সংখ্যা ধরুন।",
+      "ভাড়া মাসিক স্থায়ী খরচে ধরলে খরচ ওঠার হিসাবেও একই ভাড়া আবার একক খরচে বসাবেন না। সপ্তাহ শেষে দোকানের রসিদ, যাতায়াত ও নিজের সময় মিলিয়ে নতুন অঙ্ক লিখুন।"
+    ],
+    "quiz": [
+      {
+        "question": "নিয়মিত স্টল ভাড়া কোন খরচ?",
+        "options": [
+          "মাসিক",
+          "একবারের",
+          "প্রতি জারের মোড়ক"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "ব্যাচের খরচ ভাগ করবেন কিসে?",
+        "options": [
+          "কেনা উপকরণের সংখ্যা",
+          "বিক্রির উপযোগী একক",
+          "ফেসবুক অনুসারী"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "খরচ ওঠার হিসাবের সময় ভাড়া কীভাবে ধরবেন?",
+        "options": [
+          "দুইবার",
+          "কখনো নয়",
+          "একবার"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  "en": {
+    "title": "Count all your costs",
+    "paragraphs": [
+      "Separate startup purchases, monthly overhead and the cost of each unit. A cooking pot may be a one-time purchase, stall rent monthly and a jar per unit.",
+      "If a batch costs ৳500 in ingredients and ৳300 in labour and produces eight sellable jars, that is ৳100 per jar before packaging. Divide by the jars you can sell after accounting for waste.",
+      "If rent is already in monthly fixed costs, avoid counting the same rent again in the unit cost for break-even. At the end of the week, check receipts, travel and time against your estimates."
+    ],
+    "quiz": [
+      {
+        "question": "What kind of cost is recurring stall rent?",
+        "options": [
+          "Monthly",
+          "One-time",
+          "Packaging per jar"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Which quantity divides the cost of a batch?",
+        "options": [
+          "Number of ingredients",
+          "Sellable units",
+          "Facebook followers"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "How often should the same rent enter break-even?",
+        "options": [
+          "Twice",
+          "Never",
+          "Once"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+}
+
