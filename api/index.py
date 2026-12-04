@@ -12,12 +12,14 @@ from dotenv import load_dotenv  # noqa: E402
 from auth import bp as auth_bp  # noqa: E402
 from plan_routes import bp as plan_bp  # noqa: E402
 from product_routes import bp as product_bp  # noqa: E402
+from ai import bp as ai_bp  # noqa: E402
+from content_routes import bp as content_bp  # noqa: E402
 
 load_dotenv()
 PUBLIC = os.path.join(os.path.dirname(__file__), "..", "public")
 app = Flask(__name__, static_folder=None if os.environ.get("VERCEL") else PUBLIC, static_url_path="")
 app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
-for blueprint in (auth_bp, plan_bp, product_bp):
+for blueprint in (auth_bp, plan_bp, product_bp, ai_bp, content_bp):
     app.register_blueprint(blueprint)
 
 

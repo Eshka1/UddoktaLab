@@ -1,0 +1,35 @@
+{
+  "bn": {
+    "default_points": "পণ্যের মান ও আপনার প্রয়োজন",
+    "captions": [
+      "নতুন এসেছে {product}! দাম ৳{price}। নিতে চাইলে ইনবক্স করুন। #নতুনপণ্য #স্থানীয়ব্যবসা",
+      "আজই দেখে নিন {product}। প্রতি একক ৳{price}। বিস্তারিত জানতে মেসেজ করুন। #দেশিপণ্য #ছোটব্যবসা",
+      "এই অফারে {product} ৳{price}। অর্ডার করতে আমাদের মেসেজ দিন। #অফার #স্থানীয়উদ্যোক্তা",
+      "আপনার পছন্দের {product} এখন ৳{price}। শর্ত ও প্রাপ্যতা জানতে ইনবক্স করুন। #মূল্য #আমাদেরপণ্য",
+      "ঈদের কেনাকাটায় থাকুক {product}। দাম ৳{price}। অর্ডারের জন্য ইনবক্স করুন। #ঈদ #দেশিপণ্য",
+      "ঈদ মোবারক! ঈদের জন্য {product} দেখে নিতে পারেন, ৳{price}। #ঈদেরকেনাকাটা #স্থানীয়পণ্য",
+      "শুভ নববর্ষ! বৈশাখে {product} নিয়ে প্রশ্ন থাকলে মেসেজ করুন। দাম ৳{price}। #পহেলাবৈশাখ #দেশিপণ্য",
+      "নতুন বছরের আয়োজনে {product} ৳{price}। জানতে বা অর্ডার করতে মেসেজ দিন। #বৈশাখ #ছোটব্যবসা",
+      "{product} কি ব্যবহার করেছেন? আপনার অভিজ্ঞতা জানালে উপকার হবে। দাম ৳{price}। #ক্রেতারমতামত #স্থানীয়ব্যবসা",
+      "{product} সম্পর্কে কী জানতে চান? প্রশ্ন বা মতামত লিখুন। প্রতি একক ৳{price}। #আপনারমতামত #আমাদেরপণ্য"
+    ],
+    "listing": "{product} খুঁজছেন? প্রতি এককের মূল্য ৳{price}। কেনার আগে যে বিষয়গুলো মিলিয়ে দেখতে পারেন: {points}। অর্ডারের আগে আপনার প্রয়োজনীয় পরিমাণ, বর্তমান মজুত এবং সংগ্রহ বা ডেলিভারির ব্যবস্থা আমাদের মেসেজ করে জেনে নিন। পণ্য সম্পর্কে কোনো প্রশ্ন থাকলে সেটিও লিখুন। আপনি আগ্রহী হলে কতটি লাগবে এবং কোন এলাকায় নিতে চান জানালে অর্ডার ঠিক করা সহজ হবে। হাতে পেয়ে কোনো প্রশ্ন থাকলেও আমাদের মেসেজ করতে পারেন।"
+  },
+  "en": {
+    "default_points": "the product details and what you need",
+    "captions": [
+      "New arrival: {product} for ৳{price}. Message us to order or ask a question. #NewProduct #ShopLocal",
+      "Meet {product}, available at ৳{price} per unit. Send us a message to learn more. #SmallBusiness #LocalFinds",
+      "Interested in {product}? This offer is ৳{price}. Message us to check availability. #LocalOffer #SmallShop",
+      "Pick up {product} for ৳{price}. Ask us about the offer and how to order. #Offer #ShopLocal",
+      "Eid Mubarak! Find {product} for ৳{price}. Message us about your Eid order. #Eid #LocalProducts",
+      "Shopping for Eid? Take a look at {product} at ৳{price} and ask us how to order. #EidShopping #ShopLocal",
+      "Shubho Noboborsho! Ask us about {product} for ৳{price} for your Pohela Boishakh plans. #PohelaBoishakh #LocalFinds",
+      "Starting the new year? See {product} for ৳{price}. Message us for details. #Boishakh #SmallBusiness",
+      "Tried {product}? We would love to hear your feedback. Each unit is ৳{price}. #CustomerReview #ShopLocal",
+      "What would you like to know about {product}? Ask away. The price is ৳{price}. #CustomerFeedback #LocalFinds"
+    ],
+    "listing": "Looking for {product}? Each unit costs ৳{price}. If you are deciding whether it suits your needs, consider {points} and ask us for any details that matter to you. Send us a message before ordering so we can confirm availability, quantity and pickup or delivery arrangements. Let us know how many units you need and your area. We are happy to answer your questions before you decide."
+  }
+}
+
