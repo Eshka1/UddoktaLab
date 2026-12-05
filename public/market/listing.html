@@ -27,7 +27,7 @@
         const esc = Market.esc;
 
         let products = [];   // Member 2's saved products
-        const state = { productId: '', name: '', price: '', details: ['', '', ''], language: I18n.lang, text: '', fromAI: false, busy: false, errorKey: '' };
+        const state = { productId: '', name: '', price: '', details: ['', '', ''], language: I18n.lang, text: '', fromAI: false, resultLang: 'bn', busy: false, errorKey: '' };
 
         function outHTML() {
             if (!state.text) return `<div class="panel muted">${t('mw.list.empty')}</div>`;
@@ -36,9 +36,10 @@
     <div class="panel">
       <h3>${t('mw.list.result')}</h3>
       <div class="field">
-        <textarea id="desc" rows="10" aria-label="${esc(t('mw.list.result'))}">${esc(state.text)}</textarea>
+        <textarea id="desc" rows="10" maxlength="1200" aria-label="${esc(t('mw.list.result'))}">${esc(state.text)}</textarea>
       </div>
       <p class="muted small" id="count">${t('mw.list.words', { n: Market.countWords(state.text) })}</p>
+      <button class="btn-pill solid" type="button" id="save">${t('mw.save')}</button>
       <button class="btn-pill" type="button" id="copy">${t('mw.cap.copy')}</button>
     </div>`;
         }
@@ -66,13 +67,15 @@
         <button class="btn-pill solid" type="button" id="go" ${state.busy ? 'disabled' : ''}>${t(state.busy ? 'mw.writing' : 'mw.list.write')}</button>
       </div>
       <div id="out" aria-live="polite">${outHTML()}</div>
-    </div>`;
+    </div>
+    <div id="saved">${Market.savedHTML('listing')}</div>`;
             wire();
         }
 
         function wire() {
             const $ = id => document.getElementById(id);
             Market.wireProductPicker(state, products, render);
+            Market.wireSaved(app);
             app.querySelectorAll('[data-d]').forEach(el => el.oninput = () => { state.details[+el.dataset.d] = el.value; });
             app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { state.language = b.dataset.l; render(); });
             $('go').onclick = generate;
@@ -81,6 +84,11 @@
             $('desc').oninput = e => {
                 state.text = e.target.value;
                 $('count').textContent = t('mw.list.words', { n: Market.countWords(state.text) });
+            };
+            $('save').onclick = () => {
+                Market.saveText('listing', state.text, state.resultLang, state.productId);
+                $('saved').innerHTML = Market.savedHTML('listing');
+                Market.wireSaved(app);
             };
             $('copy').onclick = async () => {
                 const ok = await Market.copyText(state.text);
@@ -101,13 +109,14 @@
             render();
             const ai = await Market.askAI({ task: 'listing', product: name, price, details, language: input.language });
             state.fromAI = !!ai;
+            state.resultLang = input.language;
             state.text = ai ? ai.text : Market.templateListing(input);
             state.busy = false;
             render();
             document.getElementById('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        Market.init('listing', render);
+        Market.init('listing', render).then(() => Market.loadContent()).then(render);
         Market.loadProducts().then(list => { products = list; render(); });
     </script>
 </body>

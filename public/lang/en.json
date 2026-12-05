@@ -399,5 +399,10 @@
   "mw.list.words": "{n} words",
   "mw.writing": "Writing...",
   "mw.cap.note_ai": "AI suggestions. Check the facts and change anything before you post.",
-  "mw.list.note_ai": "AI suggestion. Check the facts and change anything before you post."
+  "mw.list.note_ai": "AI suggestion. Check the facts and change anything before you post.",
+  "mw.save": "Save",
+  "mw.saved_ok": "Saved",
+  "mw.saved_dup": "Already saved",
+  "mw.saved_title": "Saved",
+  "mw.saved_empty": "Nothing saved yet."
 }

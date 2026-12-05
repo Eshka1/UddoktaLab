@@ -28,7 +28,7 @@
 
         let products = [];   // Member 2's saved products (filled in by loadProducts below)
         // Everything the user has typed or chosen lives here, so redrawing the page never loses it.
-        const state = { productId: '', name: '', price: '', goal: 'new', language: I18n.lang, captions: null, fromAI: false, busy: false, errorKey: '' };
+        const state = { productId: '', name: '', price: '', goal: 'new', language: I18n.lang, captions: null, fromAI: false, resultLang: 'bn', busy: false, errorKey: '' };
 
         function outHTML() {
             if (!state.captions) return `<div class="panel muted">${t('mw.cap.empty')}</div>`;
@@ -39,9 +39,10 @@
       <div class="panel">
         <h3>${t('mw.cap.n', { n: i + 1 })}</h3>
         <div class="field">
-          <textarea rows="4" data-i="${i}" aria-label="${esc(t('mw.cap.n', { n: i + 1 }))}">${esc(c)}</textarea>
+          <textarea rows="4" maxlength="1200" data-i="${i}" aria-label="${esc(t('mw.cap.n', { n: i + 1 }))}">${esc(c)}</textarea>
         </div>
         <div class="btn-row">
+          <button class="btn-pill solid" type="button" data-save="${i}">${t('mw.save')}</button>
           <button class="btn-pill" type="button" data-copy="${i}">${t('mw.cap.copy')}</button>
           <button class="btn-pill" type="button" data-wa="${i}">${t('mw.cap.whatsapp')}</button>
           ${canShare ? `<button class="btn-pill" type="button" data-share="${i}">${t('mw.cap.share')}</button>` : ''}
@@ -73,7 +74,8 @@
         <button class="btn-pill solid" type="button" id="go" ${state.busy ? 'disabled' : ''}>${t(state.busy ? 'mw.writing' : 'mw.cap.write')}</button>
       </div>
       <div id="out" aria-live="polite">${outHTML()}</div>
-    </div>`;
+    </div>
+    <div id="saved">${Market.savedHTML('caption')}</div>`;
             wire();
         }
 
@@ -81,6 +83,12 @@
             const $ = id => document.getElementById(id);
 
             Market.wireProductPicker(state, products, render);
+            Market.wireSaved(app);
+            app.querySelectorAll('[data-save]').forEach(b => b.onclick = () => {
+                Market.saveText('caption', state.captions[+b.dataset.save], state.resultLang, state.productId);
+                $('saved').innerHTML = Market.savedHTML('caption');
+                Market.wireSaved(app);
+            });
 
             app.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { state.goal = b.dataset.goal; render(); });
             app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { state.language = b.dataset.l; render(); });
@@ -111,13 +119,14 @@
             render();
             const ai = await Market.askAI({ task: 'caption', product: name, price, goal: input.goal, language: input.language });
             state.fromAI = !!ai;
+            state.resultLang = input.language;
             state.captions = ai ? ai.captions : Market.templateCaptions(input);
             state.busy = false;
             render();
             document.getElementById('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        Market.init('captions', render);
+        Market.init('captions', render).then(() => Market.loadContent()).then(render);
         Market.loadProducts().then(list => { products = list; render(); });
     </script>
 </body>

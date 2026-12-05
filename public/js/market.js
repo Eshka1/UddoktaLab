@@ -193,6 +193,58 @@ const Market = (() => {
         } catch { return null; }   // server down, slow, or request refused
     }
 
+    // ---- saved content: kept on the phone first (Store), uploaded to /api/content when possible ----
+    const getContent = type => ((typeof Store !== 'undefined' && Store.get('content')) || []).filter(c => !type || c.type === type);
+
+    if (typeof Store !== 'undefined') {
+        Store.onPush('content', async list => {
+            if (API.isOffline()) throw new Error('offline');   // an error keeps the changes waiting
+            for (const item of list.filter(c => c.unsynced)) {
+                const { unsynced, ...record } = item;
+                try { await API.call('POST', '/content', record); }
+                catch (e) { if (e.status !== 400) throw e; }   // a record the server refuses must not block the rest
+            }
+            return API.call('GET', '/content');
+        });
+    }
+
+    // Add a new record, or replace the one with the same id.
+    function saveContent(record) {
+        const item = { id: Store.id ? Store.id() : Date.now().toString(36) + Math.random().toString(36).slice(2, 8), ...record, unsynced: true };
+        Store.save('content', [item, ...getContent().filter(c => c.id !== item.id)]);
+        return item;
+    }
+
+    async function loadContent() {
+        if (API.isOffline() || !navigator.onLine) return;
+        if (Store.isPending('content')) { Store.save('content', getContent()); return; }  // try the upload again
+        try { Store.put('content', await API.call('GET', '/content')); } catch { /* keep the phone's copy */ }
+    }
+
+    function saveText(type, text, language, productId) {
+        const clean = text.trim();
+        if (!clean) return;
+        if (getContent(type).some(c => c.text === clean)) return toast(t('mw.saved_dup'));
+        saveContent({ type, text: clean, language, product_id: productId || '' });
+        toast(t('mw.saved_ok'));
+    }
+
+    function savedHTML(type) {
+        const items = getContent(type);
+        return `<section class="mt-4"><h2>${t('mw.saved_title')} (${items.length})</h2>
+        ${items.length ? items.map(c => `<div class="panel"><p style="white-space:pre-wrap">${esc(c.text)}</p>
+          <button class="btn-pill" type="button" data-copy-saved="${esc(c.id)}">${t('mw.cap.copy')}</button></div>`).join('')
+                : `<p class="muted">${t('mw.saved_empty')}</p>`}</section>`;
+    }
+
+    function wireSaved(root) {
+        root.querySelectorAll('[data-copy-saved]').forEach(b => b.onclick = async () => {
+            const item = getContent().find(c => c.id === b.dataset.copySaved);
+            const ok = item && await copyText(item.text);
+            toast(t(ok ? 'mw.cap.copied' : 'mw.cap.copy_fail'));
+        });
+    }
+
     // ---- copy and share ----
     async function copyText(text) {
         try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
@@ -248,6 +300,7 @@ const Market = (() => {
         STEPS, GOALS, t, lang, esc, money, toast, header, init,
         loadProducts, templateCaptions, copyText, whatsappUrl,
         productPickerHTML, wireProductPicker,
-        templateListing, countWords, askAI
+        templateListing, countWords, askAI,
+        getContent, saveContent, loadContent, saveText, savedHTML, wireSaved
     };
 })();

@@ -127,3 +127,36 @@ def test_each_user_has_their_own_count(client, monkeypatch):
     token = client.post("/api/auth/guest", json={"language": "en"}).json["token"]
     r = client.post("/api/ai", json=CAPTION, headers={"Authorization": f"Bearer {token}"})
     assert r.json["source"] == "ai"
+
+
+NOTE = {"id": "c1", "type": "caption", "language": "en", "text": "Hello"}
+
+
+def test_content_needs_login():
+    assert flask_app.test_client().get("/api/content").status_code == 401
+
+
+def test_save_list_and_update(client):
+    assert client.post("/api/content", json=NOTE).status_code == 201
+    client.post("/api/content", json={**NOTE, "text": "Changed"})
+    items = client.get("/api/content?type=caption").json
+    assert [i["text"] for i in items] == ["Changed"]
+    assert "user_id" not in items[0] and items[0]["created_at"]
+
+
+def test_users_cannot_see_each_other(client):
+    client.post("/api/content", json={**NOTE, "user_id": "someone-else"})
+    token = client.post("/api/auth/guest", json={"language": "en"}).json["token"]
+    assert client.get("/api/content", headers={"Authorization": f"Bearer {token}"}).json == []
+    assert len(client.get("/api/content").json) == 1
+
+
+def test_week_plan_is_saved(client):
+    days = [{"type": "product", "done": False}] * 7
+    r = client.post("/api/content", json={"type": "week_plan", "language": "bn", "week": "2026-11-30", "days": days})
+    assert r.status_code == 201 and len(r.json["days"]) == 7
+
+
+@pytest.mark.parametrize("change", [{"type": "x"}, {"text": ""}, {"language": "fr"}, {"id": "../x"}])
+def test_bad_content_is_rejected(client, change):
+    assert client.post("/api/content", json={**NOTE, **change}).status_code == 400
