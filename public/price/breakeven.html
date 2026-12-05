@@ -3,23 +3,132 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f4ef">
-  <title>Break-even · UddoktaLab</title>
-  <link rel="stylesheet" href="../vendor/bootstrap.min.css">
+  <title>UddoktaLab · Break-even</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="../css/style.css">
 </head>
-<body data-page="breakeven">
-  <main class="shell workspace">
-    <header id="app-header"></header>
-    <div id="app"></div>
-    <p id="app-status" role="status"></p>
-  </main>
-  <script defer src="../js/i18n.js"></script>
-  <script defer src="../js/api.js"></script>
-  <script defer src="../js/store.js"></script>
-  <script defer src="../js/app.js"></script>
-  <script defer src="../vendor/chart.umd.js"></script>
-  <script defer src="../js/price.js"></script>
+<body>
+<main class="shell">
+  <header data-price-header></header>
+  <section id="app"></section>
+</main>
+<script src="../js/i18n.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/plan.js"></script>
+<script src="../js/price.js"></script>
+<script>
+const app = document.getElementById('app');
+const t = Price.t;
+const esc = Price.esc;
+
+// Local state for overrides
+let fixedOverride = null;
+let priceOverride = null;
+
+function calcAndRender(product, fixedCosts, sellingPrice) {
+  const costPerItem = Price.totalCost(product);
+  const be = Price.breakEven(fixedCosts, costPerItem, sellingPrice);
+  const container = document.getElementById('beResult');
+  if (!container) return;
+
+  if (fixedCosts === 0) {
+    container.innerHTML = `<p class="muted" data-i18n="be.zero_fixed"></p>`;
+    I18n.apply(container);
+    return;
+  }
+  if (be === null) {
+    container.innerHTML = `<div class="warn-pill" data-i18n="be.no_margin"></div>
+      <p class="muted small" data-i18n="be.no_margin_detail"></p>`;
+    I18n.apply(container);
+    return;
+  }
+
+  const beItems = Math.ceil(be);
+  const beDay = Math.ceil(be / 30);
+  const chart = Price.chartSVG(fixedCosts, costPerItem, sellingPrice);
+
+  container.innerHTML = `
+    <div class="price-be-result">
+      <div class="price-be-box">
+        <span class="muted small" data-i18n="be.result"></span>
+        <b class="price-big">${t('be.items_month', { n: beItems.toLocaleString(Price.lang() === 'bn' ? 'bn-BD' : 'en-IN') })}</b>
+        <span class="muted small">${t('be.items_day', { n: beDay.toLocaleString(Price.lang() === 'bn' ? 'bn-BD' : 'en-IN') })}</span>
+      </div>
+    </div>
+    <p class="muted mt-3">${t('be.explain', { n: beItems.toLocaleString(Price.lang() === 'bn' ? 'bn-BD' : 'en-IN') })}</p>
+    <div class="price-chart-wrap mt-4">
+      <h3 data-i18n="be.chart_title"></h3>
+      ${chart}
+    </div>`;
+  I18n.apply(container);
+}
+
+function render() {
+  const product = Price.getCurrent();
+  if (!product) {
+    app.innerHTML = `<p class="muted">${esc(t('prod.none'))}
+      <a href="cost.html">${esc(t('price.step.cost'))}</a>.</p>`;
+    return;
+  }
+
+  const planFixed = Price.getMonthlyFixed();
+  const fixedCosts = fixedOverride !== null ? fixedOverride : planFixed;
+  const sellingPrice = priceOverride !== null ? priceOverride : (product.price || 0);
+  const costPerItem = Price.totalCost(product);
+
+  app.innerHTML = `
+  <h1>${t('be.title')}</h1>
+  <p class="muted">${t('be.lead')}</p>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="field">
+        <label for="beFixed">${t('be.fixed')}</label>
+        <input id="beFixed" type="number" inputmode="decimal" min="0" class="price-override-input"
+          value="${fixedCosts}" placeholder="0">
+        ${planFixed > 0
+          ? `<div class="muted small mt-1">${t('be.fixed_plan_note', { m: Price.money(planFixed) })}</div>`
+          : `<div class="muted small mt-1">${t('be.fixed_note')}</div>`}
+      </div>
+      <div class="field">
+        <label for="bePrice">${t('be.price')}</label>
+        <input id="bePrice" type="number" inputmode="decimal" min="0" class="price-override-input"
+          value="${sellingPrice}" placeholder="0">
+        ${product.price > 0
+          ? `<div class="muted small mt-1">${t('be.price_note', { p: Price.money(product.price) })}</div>`
+          : `<div class="muted small mt-1">${t('be.price_tip')}</div>`}
+      </div>
+      <div class="price-row-result">
+        <span class="muted small" data-i18n="be.cost"></span>
+        <strong>${Price.money(costPerItem)}</strong>
+      </div>
+    </div>
+
+    <div class="panel" id="beResult">
+    </div>
+  </div>
+
+  <div class="btn-row mt-4">
+    <a class="btn-pill solid big" href="market.html">${t('be.to_next')} →</a>
+  </div>`;
+
+  I18n.apply(app);
+  calcAndRender(product, fixedCosts, sellingPrice);
+
+  // Wire live inputs
+  function readInputs() {
+    fixedOverride = Number(document.getElementById('beFixed')?.value) || 0;
+    priceOverride = Number(document.getElementById('bePrice')?.value) || 0;
+    calcAndRender(product, fixedOverride, priceOverride);
+  }
+  document.getElementById('beFixed')?.addEventListener('input', readInputs);
+  document.getElementById('bePrice')?.addEventListener('input', readInputs);
+}
+
+Price.init('breakeven', render);
+</script>
 </body>
 </html>
-

@@ -2,14 +2,13 @@
 import math
 from datetime import date, timedelta
 
-from flask import Blueprint, g, jsonify
+from flask import Blueprint, current_app, g, jsonify
 
-from ai import generate, language
 from auth import require_auth
 from db import get_db, guest_expiry, now
 from plan_routes import CANVAS_KEYS
-from product_routes import SYNC_HANDLERS
-from records import PUBLIC_FIELDS, amount, as_object, body_object, delete_record, list_records, record_id, save_record, words
+from grow_records import PUBLIC_FIELDS, amount, as_object, body_object, delete_record, list_records, record_id, save_record, words
+from seed import seed_guest
 
 bp = Blueprint("grow", __name__, url_prefix="/api")
 LESSONS = ("profit", "pricing", "costs", "break-even", "photos", "facebook", "whatsapp", "bkash", "records", "feedback")
@@ -93,7 +92,17 @@ def sales_change(user_id, action, item_id, data):
     return save_record("sales", user_id, item_id, fields)
 
 
-SYNC_HANDLERS.update(progress=progress_change, sales=sales_change)
+def products_for(user_id):
+    products = get_db().products.find({"user_id": user_id}, {"expires_at": 0, "user_id": 0}).sort("_id")
+    for product in products:
+        product["id"] = str(product.pop("_id"))
+        yield product
+
+
+@bp.post("/grow/demo")
+@require_auth
+def demo():
+    return jsonify(seeded=seed_guest(g.user_id))
 
 
 @bp.get("/lessons/progress")
@@ -110,6 +119,15 @@ def save_progress():
     return jsonify(progress_change(g.user_id, "put", record_id(item_id), data)), 201
 
 
+@bp.delete("/lessons/progress/<item_id>")
+@require_auth
+def remove_tip(item_id):
+    if not item_id.startswith("tip-"):
+        return jsonify(error="only saved tips can be removed"), 400
+    progress_change(g.user_id, "delete", record_id(item_id), None)
+    return jsonify(ok=True)
+
+
 @bp.get("/sales")
 @require_auth
 def sales():
@@ -123,12 +141,19 @@ def save_sale():
     return jsonify(sales_change(g.user_id, "put", record_id(data.get("id")), data)), 201
 
 
+@bp.delete("/sales/<item_id>")
+@require_auth
+def remove_sale(item_id):
+    sales_change(g.user_id, "delete", record_id(item_id), None)
+    return jsonify(ok=True)
+
+
 @bp.get("/dashboard")
 @require_auth
 def dashboard():
     user_id = g.user_id
     plan = get_db().plans.find_one({"user_id": user_id}, PUBLIC_FIELDS) or {}
-    products = list_records("products", user_id)
+    products = list(products_for(user_id))
     content = list_records("content", user_id)
     plan_done = (isinstance(plan.get("idea_score"), int) and bool(plan.get("costs")) and
                  all(plan.get("canvas", {}).get(key) for key in CANVAS_KEYS))
@@ -154,8 +179,10 @@ def dashboard():
     if weekly:
         tips.append({"key": "sales", "income": sum(sale["qty"] * sale["unit_price"] for sale in weekly)})
     lessons = progress_records(user_id)
-    return jsonify(steps=steps, next_step=next((key for key, done in steps.items() if not done), "learn"),
-                   tips=tips, posts=posts,
+    market_available = "content" in current_app.blueprints or any(rule.rule == "/api/content" for rule in current_app.url_map.iter_rules())
+    return jsonify(steps=steps, next_step=next((key for key, done in steps.items()
+                                               if not done and (key != "market" or market_available)), "learn"),
+                   tips=tips, posts=posts, market_available=market_available, plan=plan, products=products, content=content,
                    lessons_done=[entry["lesson"] for entry in lessons if entry["kind"] == "lesson" and entry["score"] >= 2])
 
 
@@ -165,7 +192,10 @@ def assistant():
     body = body_object()
     question = words(body.get("question", ""), "question", 400, required=True)
     plan = get_db().plans.find_one({"user_id": g.user_id}, PUBLIC_FIELDS) or {}
-    products = list_records("products", g.user_id)
+    generate = current_app.extensions.get("grow_assistant")
+    if generate is None:
+        return jsonify(fallback=True), 503
+    products = list(products_for(g.user_id))
     chosen = next((product for product in products if product["id"] == body.get("product_id")), None)
     if chosen:
         products = [chosen]
@@ -173,7 +203,7 @@ def assistant():
     for product in products[:3]:
         cost = unit_cost(product)
         fixed = monthly_cost(plan, product)
-        price = product["price"]
+        price = product.get("price", 0)
         contribution = round((price - cost) * 100)
         context.append({"product": product["name"], "unit_cost": cost, "selling_price": price, "monthly_costs": fixed,
                         "margin_percent": round((price - cost) / price * 100, 1) if price > 0 else None,
@@ -181,4 +211,5 @@ def assistant():
     canvas = plan.get("canvas", {})
     fields = {"question": question, "products": context, "monthly_costs": monthly_cost(plan),
               "customers": canvas.get("customers", "")[:150], "channels": canvas.get("channels", "")[:150]}
-    return jsonify(generate("assistant", fields, language(body.get("language")), g.user_id))
+    lang = "en" if body.get("language") == "en" else "bn"
+    return jsonify(generate("assistant", fields, lang, g.user_id))
