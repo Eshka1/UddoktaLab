@@ -10,10 +10,17 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))  # so `from db import ...` works on Vercel too
 
+try:  # local `.env` (README: copy .env.example to .env); Vercel injects env vars directly
+    from dotenv import load_dotenv  # noqa: E402
+    load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+except ImportError:  # pragma: no cover - dotenv is optional
+    pass
+
 from flask import Flask, send_from_directory  # noqa: E402
 from ai import bp as ai_bp  # noqa: E402
 from auth import bp as auth_bp  # noqa: E402
 from content_routes import bp as content_bp  # noqa: E402
+from grow_routes import bp as grow_bp  # noqa: E402
 from plan_routes import bp as plan_bp  # noqa: E402
 from price_routes import bp as price_bp  # noqa: E402
 
@@ -24,6 +31,7 @@ app.register_blueprint(plan_bp)
 app.register_blueprint(price_bp)
 app.register_blueprint(ai_bp)
 app.register_blueprint(content_bp)
+app.register_blueprint(grow_bp)
 
 
 @app.get("/")

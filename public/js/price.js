@@ -92,6 +92,22 @@ const Price = (() => {
     return fixedCosts / contribution;
   }
 
+  // ---- helpers the Grow dashboard reads (grow.js calls Price.cost / actualMargin / fixedCosts) ----
+  function cost(product) { return totalCost(product); }
+
+  function actualMargin(unitCost, sellingPrice) {
+    return sellingPrice > 0 ? ((sellingPrice - unitCost) / sellingPrice) * 100 : 0;
+  }
+
+  // Monthly fixed costs backing a product's break-even: the product's own override,
+  // otherwise the plan's monthly costs (same rule as the server's monthly_cost).
+  function fixedCosts(product, plan) {
+    if (product && product.fixed_costs != null) return Number(product.fixed_costs) || 0;
+    const source = plan || ((typeof Store !== 'undefined' && Store.get('plan')) || {});
+    return (source.costs || []).filter(row => row.type === 'monthly')
+      .reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+  }
+
   // ---- market position ----
   function marketPosition(userPrice, competitorPrices) {
     if (!competitorPrices.length) return null;
@@ -256,7 +272,7 @@ const Price = (() => {
     t, lang, money, esc,
     getAll, saveAll, getCurrent, setCurrent, newProduct, upsert, remove,
     totalCost, calcPrice, friendlyPrice,
-    getMonthlyFixed, breakEven, marketPosition,
+    getMonthlyFixed, breakEven, cost, actualMargin, fixedCosts, marketPosition,
     chartSVG, header, toast, init,
   };
 })();
