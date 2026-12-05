@@ -123,6 +123,24 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2.5
 .tabs button { border: 0; background: none; font: inherit; padding: 8px 18px; border-radius: 999px; color: var(--ink-2); cursor: pointer; min-height: 40px; }
 .tabs button.on { background: var(--ink); color: #fff; }
 
+/* Grow workspace components */
+.metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+.metric { display: flex; flex-direction: column; gap: 3px; min-height: 76px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 15px; color: var(--ink); text-decoration: none; background: #fff; }
+.metric:hover { border-color: var(--line-2); background: var(--soft); }
+.metric strong { font-size: 1.05rem; }
+.metric span { color: var(--ink-2); font-size: .92rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.read-list { margin: 0; padding-left: 1.2rem; }
+.read-list li { margin: 7px 0; }
+.lesson-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.lesson-list .panel + .panel { margin-top: 0; }
+.content-card { margin: 12px 0; }
+.sale-record { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.banner { padding: 12px 16px; border-radius: 12px; background: var(--soft); color: var(--ink-2); }
+.tabs a { color: var(--ink-2); text-decoration: none; padding: 8px 16px; border-radius: 999px; }
+.tabs a.on { background: var(--ink); color: #fff; }
+@media (max-width: 760px) { .metric-grid, .lesson-list { grid-template-columns: 1fr; } }
+
 /* Wizard */
 .wizard { max-width: 640px; margin: 0 auto; }
 .progress-line { height: 4px; background: var(--soft); border-radius: 99px; margin: 8px 0 26px; overflow: hidden; }
