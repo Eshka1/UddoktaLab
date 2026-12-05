@@ -46,12 +46,15 @@ def marketing_inputs(body):
 def template_answer(task, fields, lang):
     if task not in ("caption", "listing"):
         return {"fallback": True}
-    copy = templates()[lang]
+    catalog = templates()
+    copy = catalog[lang]
+    points = fields["points"]
+    product = " ".join(fields["product"].split()[:10 if task == "caption" else 5])
     values = {**fields, "price": f"{fields['price']:.2f}".rstrip("0").rstrip("."),
-              "points": ", ".join(fields["points"]) or copy["default_points"]}
-    goal = GOALS.index(fields["goal"])
+              "product": product,
+              "points": ", ".join(" ".join(point.split()[:3]) for point in points) or copy["default_points"]}
     if task == "caption":
-        indices = [goal * 2, goal * 2 + 1, (goal * 2 + 2) % len(copy["captions"])]
+        indices = catalog["caption_sets"][fields["goal"]]
         return {"fallback": True, "captions": [copy["captions"][index].format(**values) for index in indices]}
     return {"fallback": True, "text": copy["listing"].format(**values)}
 
@@ -116,12 +119,19 @@ def generate(task, fields, lang, user_id):
         answer = as_object(answer)
         if task == "caption":
             captions = [words(line, "caption", 300, required=True) for line in items(answer.get("captions"), "captions", 3)]
-            return {"captions": captions} if len(captions) == 3 else fallback
+            valid = len(captions) == 3 and all(
+                len(line.split()) < 30 and len(re.findall(r"(?<!\S)#[^\s#]+", line)) == 2
+                for line in captions
+            )
+            return {"captions": captions} if valid else fallback
         if task == "polish":
             boxes = as_object(answer.get("fields"))
             result = {name: words(boxes[name], "box", 280, required=True) for name in fields if name in boxes}
             return {"fields": result} if result else fallback
-        return {"text": words(answer.get("text"), "text", 1600, required=True)}
+        text = words(answer.get("text"), "text", 1600, required=True)
+        if task == "listing" and not 60 <= len(text.split()) <= 80:
+            return fallback
+        return {"text": text}
     except (URLError, OSError, KeyError, IndexError, TypeError, ValueError):
         return fallback
 

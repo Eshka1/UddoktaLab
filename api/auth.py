@@ -23,8 +23,9 @@ from db import GUEST_LIFETIME, get_db
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
 TOKEN_MAX_AGE = 60 * 60 * 24 * 30          # 30 days
-PHONE_RE = re.compile(r"^01[3-9]\d{8}$")    # Bangladesh mobile: 01XXXXXXXXX
-PIN_RE = re.compile(r"^\d{4}$")
+PHONE_RE = re.compile(r"01[3-9][0-9]{8}")    # Bangladesh mobile: 01XXXXXXXXX
+PIN_RE = re.compile(r"[0-9]{4}")
+BANGLA_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 MAX_FAILS, LOCK_MINUTES = 5, 15             # a 4-digit PIN is guessable without a lockout
 
 
@@ -64,7 +65,7 @@ def require_auth(fn):
 
 
 def _clean_phone(raw):
-    phone = re.sub(r"[\s-]", "", str(raw or ""))
+    phone = re.sub(r"[\s-]", "", str(raw or "").translate(BANGLA_DIGITS))
     if phone.startswith("+88"):
         phone = phone[3:]
     elif phone.startswith("88") and len(phone) == 13:
@@ -96,13 +97,13 @@ def register():
     body = body if isinstance(body, dict) else {}
     phone = _clean_phone(body.get("phone"))
     name = str(body.get("name") or "").strip()
-    pin = str(body.get("pin") or "")
+    pin = str(body.get("pin") or "").translate(BANGLA_DIGITS)
 
-    if not PHONE_RE.match(phone):
+    if not PHONE_RE.fullmatch(phone):
         return jsonify(error="invalid_phone"), 400
     if not 1 <= len(name) <= 60:
         return jsonify(error="invalid_name"), 400
-    if not PIN_RE.match(pin):
+    if not PIN_RE.fullmatch(pin):
         return jsonify(error="invalid_pin"), 400
 
     users = get_db().users
@@ -131,7 +132,7 @@ def login():
     body = request.get_json(silent=True)
     body = body if isinstance(body, dict) else {}
     phone = _clean_phone(body.get("phone"))
-    pin = str(body.get("pin") or "")
+    pin = str(body.get("pin") or "").translate(BANGLA_DIGITS)
     users = get_db().users
     user = users.find_one({"phone": phone, "is_guest": False})
 

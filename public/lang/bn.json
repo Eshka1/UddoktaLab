@@ -1,4 +1,8 @@
 {
+  "grow.post_progress": "এই সপ্তাহে {planned}টি পোস্টের পরিকল্পনা আছে। দেওয়া হয়েছে {done}টি।",
+  "grow.edit_tip": "AI-এর প্রস্তাব। সেভ করার আগে সম্পাদনা করতে পারেন।",
+  "price.tip_fair_below": "দাম বাজারের কাছাকাছি, গড়ের চেয়ে {difference}% কম।",
+  "price.tip_fair_above": "দাম বাজারের কাছাকাছি, গড়ের চেয়ে {difference}% বেশি।",
   "workspace.theme": "ডার্ক মোড বদলান",
   "price.print_label": "QR সহ দামের লেবেল ছাপান",
   "price.qr": "পণ্যের দাম ও তথ্যের QR কোড",

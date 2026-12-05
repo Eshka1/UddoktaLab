@@ -3,11 +3,12 @@ const Market = (() => {
   const MIX = ['product', 'review', 'rest', 'behind', 'product', 'offer', 'rest'];
   function fallback(templates, task, request) {
     const copy = templates[request.language];
-    const values = { ...request, points: request.points.join(', ') || copy.default_points };
+    const limit = (value, count) => value.trim().split(/\s+/).slice(0, count).join(' ');
+    const values = { ...request, product: limit(request.product, task === 'listing' ? 5 : 10),
+      points: request.points.map(point => limit(point, 3)).join(', ') || copy.default_points };
     const fill = template => template.replace(/\{(product|price|points)\}/g, (_, key) => values[key]);
     if (task === 'listing') return [fill(copy.listing)];
-    const index = Math.max(0, GOALS.indexOf(request.goal)) * 2;
-    return [index, index + 1, (index + 2) % copy.captions.length].map(i => fill(copy.captions[i]));
+    return (templates.caption_sets[request.goal] || templates.caption_sets.new).map(i => fill(copy.captions[i]));
   }
   function guide(answers, t, buyers = '') {
     const pickup = answers.channel === 'bazaar' ? 'physical' : answers.channel === 'social' ? 'social' : 'both';
@@ -114,14 +115,14 @@ if (typeof document !== 'undefined') {
     const savedPlan = saved('marketing_plan').find(entry => entry.id === 'guide');
     const canvasBuyers = (Store.get('plan')?.canvas?.customers || '').slice(0, 120);
     const canvasChannels = Store.get('plan')?.canvas?.channels || '';
-    guideDraft ||= savedPlan?.answers || {
+    const answers = guideDraft || savedPlan?.answers || {
       budget: 'free', buyers: canvasBuyers ? 'canvas' : 'neighbors', product: 'food',
       channel: /facebook|ফেসবুক|whatsapp|হোয়াটসঅ্যাপ/i.test(canvasChannels) ? 'both' : 'bazaar',
     };
     return `<form id="guide-form" class="panel"><div class="grid-2">
       ${Object.entries(categories).map(([key, values]) => label(t('market.question_' + key),
         `<select name="${key}">${values.filter(value => value !== 'canvas' || canvasBuyers).map(value =>
-          option(value, value === 'canvas' ? canvasBuyers : t('market.answer_' + value), guideDraft[key])).join('')}</select>`)).join('')}
+          option(value, value === 'canvas' ? canvasBuyers : t('market.answer_' + value), answers[key])).join('')}</select>`)).join('')}
       </div><button class="btn-pill solid" type="submit">${esc(t('market.make_guide'))}</button></form>
       <section id="guide-result">${savedPlan ? guideResult(savedPlan.steps) : ''}</section>`;
   }
@@ -159,7 +160,8 @@ if (typeof document !== 'undefined') {
     root.innerHTML = `${tabs(pages.map(key => ['market/' + key + '.html', t('market.page_' + key), key === page]))}
       <h1>${esc(t('market.page_' + page))}</h1>${page === 'guide' ? planGuide() : page === 'planner' ? planner() : contentForm(page)}`;
     if (page === 'guide') {
-      let steps = saved('marketing_plan').find(entry => entry.id === 'guide')?.steps;
+      const previous = saved('marketing_plan').find(entry => entry.id === 'guide');
+      let steps = previous?.steps;
       root.querySelector('form').onsubmit = event => {
         event.preventDefault();
         guideDraft = Object.fromEntries(new FormData(event.target));
@@ -168,7 +170,7 @@ if (typeof document !== 'undefined') {
       };
       root.onclick = event => {
         if (event.target.id === 'save-guide' && steps) {
-          change('guide', { type: 'marketing_plan', answers: guideDraft, steps });
+          change('guide', { type: 'marketing_plan', answers: guideDraft || previous?.answers, steps });
           notice(t('workspace.saved'));
         }
       };

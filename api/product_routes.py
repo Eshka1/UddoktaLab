@@ -2,7 +2,8 @@
 from flask import Blueprint, g, jsonify
 
 from auth import require_auth
-from records import amount, as_object, body_object, delete_record, items, list_records, record_id, save_record, words
+from db import get_db
+from records import PUBLIC_FIELDS, amount, as_object, body_object, delete_record, items, list_records, record_id, save_record, words
 
 bp = Blueprint("products", __name__, url_prefix="/api")
 SYNC_HANDLERS = {}
@@ -59,6 +60,15 @@ def products():
 def create_product():
     data = body_object()
     return jsonify(product_change(g.user_id, "put", record_id(data.get("id")), data)), 201
+
+
+@bp.get("/products/<item_id>")
+@require_auth
+def get_product(item_id):
+    product = get_db().products.find_one({"user_id": g.user_id, "id": record_id(item_id)}, PUBLIC_FIELDS)
+    if product is None:
+        return jsonify(error="product not found"), 404
+    return jsonify(product)
 
 
 @bp.put("/products/<item_id>")

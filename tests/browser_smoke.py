@@ -117,6 +117,139 @@ def check_static_fallback(browser):
     print("Static subdirectory and Bangla guest fallback: passed")
 
 
+def check_new_business(browser):
+    site = "http://127.0.0.1:5127"
+    page = browser.new_page(viewport={"width": 390, "height": 780})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(site)
+    page.locator("#langBtn").click()
+    expect(page.locator("#langBtn")).to_have_text("বাংলা")
+    page.locator('[data-open="register"]').click()
+    page.locator("#phone").fill("০১৮৭৬৫৪৩২১০")
+    page.locator("#name").fill("Rina")
+    page.locator("#pin").fill("১২৩৪")
+    page.locator("#submitBtn").click()
+    expect(page.get_by_role("heading", name="Your business dashboard")).to_be_visible()
+
+    page.goto(site + "/plan/idea.html")
+    page.locator("#go").click()
+    for question in range(1, 9):
+        expect(page.locator(".q-count")).to_have_text(f"Question {question} of 8")
+        page.locator('[data-a="yes"]').click()
+    expect(page.locator(".score")).to_contain_text("100")
+
+    answers = ["Hard to find homemade food", "Families in Rangpur", "Fresh mango pickle", "Homemade in small batches",
+               "Facebook and the bazaar", "Jars and ingredients", "Jar sales", "Weekly orders", "Family recipe"]
+    page.goto(site + "/plan/builder.html?step=0")
+    for index, answer in enumerate(answers):
+        field = page.locator("#ans")
+        expect(field).to_have_value("")
+        field.fill(answer)
+        if index == 0:
+            page.reload()
+            expect(page.locator("#ans")).to_have_value(answer)
+        page.locator("#next").click()
+    expect(page.locator(".canvas .box")).to_have_count(9)
+    assert page.evaluate("Plan.CANVAS.map(key => Plan.get().canvas[key])") == answers
+
+    page.goto(site + "/plan/market.html")
+    page.locator("#age").select_option("25_45")
+    page.locator("#place").fill("Rangpur")
+    page.locator('[data-w="facebook"]').click()
+    for name, price in [("Bazaar stall", "150"), ("Town shop", "180")]:
+        page.locator("#cn").fill(name)
+        page.locator("#cp").fill(price)
+        page.locator('#compForm button[type="submit"]').click()
+    expect(page.locator("#summary")).to_contain_text("Rangpur")
+
+    page.goto(site + "/plan/costs.html")
+    page.locator('[data-type="monthly"]').click()
+    page.locator("#cname").fill("Rent and fuel")
+    page.locator("#camt").fill("2000")
+    page.locator('#f button[type="submit"]').click()
+    expect(page.locator(".totals")).to_contain_text("2,000")
+    page.route("**/api/ai", lambda route: route.fulfill(json={"fields": {"problem": "Families want homemade food."}}))
+    page.goto(site + "/plan/export.html")
+    page.locator("#polish").click()
+    expect(page.locator(".compare .new")).to_have_text("Families want homemade food.")
+    page.locator('[data-keep="new"]').click()
+    expect(page.locator(".sheet")).to_contain_text("Families want homemade food.")
+    page.unroute("**/api/ai")
+
+    page.goto(site + "/price/cost.html")
+    page.locator('input[name="name"]').fill("Mango pickle")
+    page.locator('[data-row="0"] input[name="amount"]').fill("110")
+    expect(page.locator("#unit-cost")).to_contain_text("110")
+    page.get_by_role("button", name="Save", exact=True).click()
+    page.goto(site + "/price/price.html")
+    expect(page.locator("#price-results")).to_contain_text("170")
+    page.get_by_role("button", name="Use this price").click()
+    page.goto(site + "/price/breakeven.html")
+    expect(page.locator("#break-results")).to_contain_text("34")
+    page.goto(site + "/price/compare.html")
+    for index, price in enumerate(("150", "180", "200")):
+        page.locator(f'[name="sample_{index}"]').fill(price)
+    expect(page.locator("#compare-results")).to_contain_text("below the average")
+
+    page.goto(site + "/market/guide.html")
+    expect(page.locator('select[name="channel"]')).to_have_value("both")
+    page.get_by_role("button", name="Show five steps").click()
+    expect(page.locator("#guide-result li")).to_have_count(5)
+    page.locator("#save-guide").click()
+    page.goto(site + "/market/captions.html")
+    page.locator('select[name="goal"]').select_option("eid")
+    page.get_by_role("button", name="Write three captions").click()
+    expect(page.locator("#market-results textarea")).to_have_count(3)
+    assert all("Boishakh" not in field.input_value() for field in page.locator("#market-results textarea").all())
+    page.locator('#market-results button[data-action="save"]').first.click()
+
+    page.goto(site + "/market/listing.html")
+    page.locator('textarea[name="points"]').fill("Homemade, mustard oil, small batches")
+    page.get_by_role("button", name="Write the listing").click()
+    result = page.locator("#market-results textarea")
+    expect(result).to_be_visible()
+    assert 60 <= len(result.input_value().split()) <= 80
+    page.goto(site + "/market/planner.html")
+    page.locator("#create-week").click()
+    page.locator('[data-day="0"] select[name="caption_id"]').select_option(index=1)
+    page.locator('[data-day="0"] input[name="done"]').check()
+    page.goto(site + "/dashboard.html")
+    expect(page.get_by_text("1 of 5 planned posts")).to_be_visible()
+    for module in ("Plan", "Price", "Market"):
+        expect(page.get_by_role("link", name=f"{module} Complete")).to_be_visible()
+
+    page.route("**/api/assistant", lambda route: route.fulfill(json={"text": "Test a small batch first."}))
+    page.goto(site + "/grow/assistant.html")
+    page.get_by_role("button", name="Should I sell a smaller jar?").click()
+    page.get_by_role("button", name="Ask", exact=True).click()
+    answer = page.locator("[data-tip-answer]")
+    expect(answer).to_have_value("Test a small batch first.")
+    answer.fill("Test six smaller jars.")
+    page.get_by_role("button", name="Save tip").click()
+    expect(page.get_by_text("Test six smaller jars.").last).to_be_visible()
+    page.wait_for_function("Store.queue().length === 0")
+
+    page.route("**/api/sync", lambda route: route.fulfill(status=401, json={"error": "session expired"}))
+    page.goto(site + "/price/breakeven.html")
+    page.locator('input[name="price"]').fill("180")
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page.locator('[data-open="login"]')).to_be_visible()
+    page.unroute("**/api/sync")
+    page.locator('[data-open="login"]').click()
+    page.locator("#phone").fill("01876543210")
+    page.locator("#pin").fill("1234")
+    page.locator("#submitBtn").click()
+    expect(page.get_by_role("heading", name="Your business dashboard")).to_be_visible()
+    page.wait_for_function("Store.queue().length === 0")
+    headers = {"Authorization": "Bearer " + page.evaluate("API.token()")}
+    products = page.request.get(site + "/api/products", headers=headers).json()["items"]
+    assert products[0]["price"] == 180
+    assert not errors, errors
+    page.close()
+    print("New account: all 16 core features exercised in the browser")
+
+
 if __name__ == "__main__":
     os.environ["SECRET_KEY"] = "local-browser-check"
     os.environ.pop("MONGODB_URI", None)
@@ -132,6 +265,7 @@ if __name__ == "__main__":
                 check(browser, playwright, "Moto G4", output)
                 check(browser, playwright, "Pixel 5")
                 check_static_fallback(browser)
+                check_new_business(browser)
             finally:
                 browser.close()
     finally:

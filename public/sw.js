@@ -1,4 +1,4 @@
-const CACHE = 'uddoktalab-v4';
+const CACHE = 'uddoktalab-v5';
 const BASE = new URL(self.registration.scope);
 const FILES = [
   'index.html', 'dashboard.html',

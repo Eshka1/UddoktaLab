@@ -52,9 +52,12 @@ if (typeof document !== 'undefined') {
       const target = Price.breakEven(Price.fixedCosts(product, plan), Price.cost(product), product.price);
       if (target?.week) tips.push(t('grow.break_tip', { product: product.name, qty: number(target.week) }));
     });
-    if (!content.some(item => item.type === 'week_plan' && item.week === App.week() && item.days.some(day => day.type !== 'rest'))) {
-      tips.push(t('grow.post_tip'));
-    }
+    const week = App.week();
+    const planned = (content.find(item => item.type === 'week_plan' && item.week === week)?.days || [])
+      .filter(day => day.type !== 'rest');
+    tips.push(planned.length ? t('grow.post_progress', {
+      planned: number(planned.length), done: number(planned.filter(day => day.done).length),
+    }) : t('grow.post_tip'));
     const weekly = Grow.weeklySales(Store.list('sales'), App.week(), App.date());
     if (weekly.best) tips.push(t('grow.sales_tip', { income: money(weekly.income), name: weekly.best.name }));
     const title = API.user()?.is_guest ? t('grow.demo') : t('grow.overview');
@@ -68,7 +71,8 @@ if (typeof document !== 'undefined') {
       <div class="grid-2">
         <section class="panel"><h2>${esc(t('grow.tips'))}</h2>
           <ul class="read-list">${tips.map(item => `<li>${esc(item)}</li>`).join('')}</ul>
-          ${content.some(item => item.type === 'marketing_plan') ? link('market/guide.html', t('grow.saved_guide')) : ''}
+          <div class="actions">${link('market/planner.html', t('market.page_planner'))}
+          ${content.some(item => item.type === 'marketing_plan') ? link('market/guide.html', t('grow.saved_guide')) : ''}</div>
         </section>
         <section class="panel"><h2>${esc(t('grow.learn'))}</h2>
           <p>${esc(t('grow.lessons_done', { done: number(lessonsDone) }))}</p>
@@ -136,7 +140,8 @@ if (typeof document !== 'undefined') {
       <button class="btn-pill solid" type="submit" ${asking ? 'disabled' : ''}>${esc(t('grow.send'))}</button>
       <p id="chat-status" role="status">${esc(chatStatus)}</p></form>
       <section id="chat-entries">${[...entries].reverse().map(entry => `<article class="panel content-card">
-        <h2>${esc(entry.question)}</h2><p>${esc(entry.text)}</p>
+        <h2>${esc(entry.question)}</h2>
+        ${label(t('grow.edit_tip'), `<textarea rows="4" maxlength="1600" data-tip-answer="${esc(entry.id)}">${esc(entry.text)}</textarea>`)}
         <button class="btn-pill" data-save-tip="${esc(entry.id)}">${esc(t('grow.save_tip'))}</button></article>`).join('')}</section>
       <section><h2>${esc(t('grow.saved_tips'))}</h2>
         ${tips.map(tip => `<article class="panel content-card"><p>${esc(tip.text)}</p>
@@ -149,8 +154,10 @@ if (typeof document !== 'undefined') {
       const data = event.target.dataset;
       if (data.question) { form.elements.question.value = data.question; form.elements.question.focus(); }
       if (data.saveTip) {
-        const entry = (Store.get('chat') || []).find(item => item.id === data.saveTip);
-        if (entry) Store.edit('progress', 'tip-' + entry.id, { kind: 'tip', text: entry.text });
+        const answer = event.target.closest('article')?.querySelector('[data-tip-answer]')?.value.trim();
+        if (!answer) return;
+        Store.edit('progress', 'tip-' + data.saveTip, { kind: 'tip', text: answer });
+        Store.put('chat', (Store.get('chat') || []).map(entry => entry.id === data.saveTip ? { ...entry, text: answer } : entry));
         render(root, 'assistant');
         notice(t('workspace.saved'));
       }

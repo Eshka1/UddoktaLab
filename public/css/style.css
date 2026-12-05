@@ -76,6 +76,7 @@ h3 { font-size: 1.05rem; }
 .steps a {
   flex: none; text-decoration: none; font-size: .9rem; color: var(--ink-2);
   border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px;
+  display: inline-flex; align-items: center; min-height: 44px;
 }
 .steps a.on { color: var(--ink); border-color: var(--line-2); font-weight: 600; }
 .steps a.done::after { content: " ✓"; }
@@ -247,7 +248,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2.5
 .workspace .sale-record { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .workspace .sale-record p { margin: 0; }
 .workspace .content-card > p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.workspace .steps a { min-height: 44px; display: inline-flex; align-items: center; }
+.chips .chip, .tabs button, .seg button { min-height: 44px; }
 @media (max-width: 640px) {
   .workspace .steps { flex-wrap: wrap; }
   .workspace .modnav a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -23,6 +23,7 @@ const captions = Market.fallback(templates, 'caption', request);
 assert.equal(captions.length, 3);
 assert(captions.every(item => item.includes('আমের আচার')));
 assert(captions[0].includes('ঈদ'));
+assert(captions.every(item => !item.includes('বৈশাখ')));
 assert(Market.fallback(templates, 'listing', { ...request, language: 'en' })[0].split(/\s+/).length >= 60);
 assert.equal(Market.MIX.length, 7);
 assert.equal(Market.guide({ channel: 'both', budget: 'free', buyers: 'families', product: 'food' }, key => key).length, 5);

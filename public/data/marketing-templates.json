@@ -1,4 +1,11 @@
 {
+  "caption_sets": {
+    "new": [0, 1, 9],
+    "offer": [2, 3, 9],
+    "eid": [4, 5, 9],
+    "boishakh": [6, 7, 9],
+    "review": [8, 9, 1]
+  },
   "bn": {
     "default_points": "পণ্যের মান ও আপনার প্রয়োজন",
     "captions": [
@@ -11,7 +18,7 @@
       "শুভ নববর্ষ! বৈশাখে {product} নিয়ে প্রশ্ন থাকলে মেসেজ করুন। দাম ৳{price}। #পহেলাবৈশাখ #দেশিপণ্য",
       "নতুন বছরের আয়োজনে {product} ৳{price}। জানতে বা অর্ডার করতে মেসেজ দিন। #বৈশাখ #ছোটব্যবসা",
       "{product} কি ব্যবহার করেছেন? আপনার অভিজ্ঞতা জানালে উপকার হবে। দাম ৳{price}। #ক্রেতারমতামত #স্থানীয়ব্যবসা",
-      "{product} সম্পর্কে কী জানতে চান? প্রশ্ন বা মতামত লিখুন। প্রতি একক ৳{price}। #আপনারমতামত #আমাদেরপণ্য"
+      "{product} নিতে চান? প্রতি একক ৳{price}। অর্ডার বা মতামত জানাতে মেসেজ দিন। #আমাদেরপণ্য #স্থানীয়উদ্যোক্তা"
     ],
     "listing": "{product} খুঁজছেন? প্রতি এককের মূল্য ৳{price}। কেনার আগে যে বিষয়গুলো মিলিয়ে দেখতে পারেন: {points}। অর্ডারের আগে আপনার প্রয়োজনীয় পরিমাণ, বর্তমান মজুত এবং সংগ্রহ বা ডেলিভারির ব্যবস্থা আমাদের মেসেজ করে জেনে নিন। পণ্য সম্পর্কে কোনো প্রশ্ন থাকলে সেটিও লিখুন। আপনি আগ্রহী হলে কতটি লাগবে এবং কোন এলাকায় নিতে চান জানালে অর্ডার ঠিক করা সহজ হবে। হাতে পেয়ে কোনো প্রশ্ন থাকলেও আমাদের মেসেজ করতে পারেন।"
   },
@@ -27,7 +34,7 @@
       "Shubho Noboborsho! Ask us about {product} for ৳{price} for your Pohela Boishakh plans. #PohelaBoishakh #LocalFinds",
       "Starting the new year? See {product} for ৳{price}. Message us for details. #Boishakh #SmallBusiness",
       "Tried {product}? We would love to hear your feedback. Each unit is ৳{price}. #CustomerReview #ShopLocal",
-      "What would you like to know about {product}? Ask away. The price is ৳{price}. #CustomerFeedback #LocalFinds"
+      "Interested in {product} at ৳{price}? Message us to order, ask a question, or leave feedback. #OurProduct #LocalFinds"
     ],
     "listing": "Looking for {product}? Each unit costs ৳{price}. If you are deciding whether it suits your needs, consider {points} and ask us for any details that matter to you. Send us a message before ordering so we can confirm availability, quantity and pickup or delivery arrangements. Let us know how many units you need and your area. We are happy to answer your questions before you decide."
   }

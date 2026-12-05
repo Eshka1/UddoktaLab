@@ -7,10 +7,12 @@ const API = (() => {
 
   const token = () => localStorage.getItem('ul:token');
   const user = () => { try { return JSON.parse(localStorage.getItem('ul:user')) || null; } catch { return null; } };
+  const draftKey = key => key.startsWith('ul:pending:') || key.startsWith('ul:data:');
+  const suspended = id => 'ul:suspended:' + id;
 
   function clearUserData() {
     Object.keys(localStorage).filter(k => k.startsWith('ul:') &&
-      !['ul:lang', 'ul:theme'].includes(k) && !k.startsWith('ul:words:'))
+      !['ul:lang', 'ul:theme'].includes(k) && !k.startsWith('ul:words:') && !k.startsWith('ul:suspended:'))
       .forEach(k => localStorage.removeItem(k));
   }
 
@@ -19,6 +21,14 @@ const API = (() => {
     if (!preserve && (!prev || prev.id !== u.id)) clearUserData();
     localStorage.setItem('ul:token', tok);
     localStorage.setItem('ul:user', JSON.stringify(u));
+    const recoveryKey = suspended(u.id);
+    const previous = localStorage.getItem(recoveryKey);
+    if (previous) {
+      for (const [key, value] of Object.entries(JSON.parse(previous))) {
+        if (draftKey(key)) localStorage.setItem(key, value);
+      }
+      localStorage.removeItem(recoveryKey);
+    }
   }
 
   async function call(method, path, body) {
@@ -40,7 +50,7 @@ const API = (() => {
       clearTimeout(timer);
     }
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401 && !path.startsWith('/auth/')) { logout(true); }
+    if (res.status === 401 && tok && tok === token() && !path.startsWith('/auth/')) logout(true);
     if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { status: res.status, data });
     return data;
   }
@@ -49,6 +59,11 @@ const API = (() => {
     const pending = Object.keys(localStorage).some(k => k.startsWith('ul:pending:')) ||
       (typeof Store !== 'undefined' && Store.queue().length);
     if (!force && pending && !confirm(typeof I18n !== 'undefined' ? I18n.t('auth.logout_unsynced') : 'Unsynced changes will be lost. Log out?')) return;
+    const account = user();
+    if (force && pending && account && !account.is_guest) {
+      const drafts = Object.fromEntries(Object.keys(localStorage).filter(draftKey).map(key => [key, localStorage.getItem(key)]));
+      localStorage.setItem(suspended(account.id), JSON.stringify(drafts));
+    }
     clearUserData();
     location.href = ROOT + 'index.html';
   }
