@@ -1,126 +1,256 @@
 # UddoktaLab
 
-UddoktaLab is a Bangla-first, mobile-friendly frontend prototype for small and rural entrepreneurs in Bangladesh. It guides an entrepreneur from idea validation to pricing, marketing, and early growth using an interactive static demo.
+> A Bangla-first toolkit that helps a small entrepreneur move from an idea to a priced, marketable, trackable micro-business.
 
-## Public prototype
+**Stage:** public static frontend prototype  
+**Primary actor:** entrepreneur  
+**Live actor entry point:** [UddoktaLab prototype](https://uddoktalab1.vercel.app/)  
+**License:** [MIT](LICENSE)
 
-| Actor | Live experience |
-| --- | --- |
-| Entrepreneur / guest user | [Open UddoktaLab](https://uddoktalab1.vercel.app/) |
+## 1. Executive summary
 
-The prototype is intentionally guest-friendly. No account, password, API key, server, or database is required to explore the demo. The live link above is the actor-level entry point; product modules are reached from the in-app navigation.
+UddoktaLab is designed for a Bangladeshi micro-entrepreneur who may have a product, but not a structured way to validate the idea, calculate a sustainable price, reach customers, or build consistent habits. The prototype puts those decisions into one low-bandwidth, Bangla-first workspace.
 
-## Why this matters
+The product journey is deliberately simple:
 
-Bangladeshi micro-entrepreneurs often make decisions with scattered notes, uncertain costs, and limited marketing support. UddoktaLab brings the first practical steps into one low-bandwidth, Bangla-first workspace: validate an idea, understand the market, calculate a viable price, publish a simple promotion, and follow a growth routine.
+**Plan → Price → Market → Grow**
 
-The product aligns with **UN SDG 8 (Decent Work and Economic Growth), especially Target 8.3**: supporting productive entrepreneurship and the growth of micro, small, and medium enterprises. The demo makes this impact measurable through completed plans, viable unit economics, marketing actions, lesson progress, and recorded sample sales.
+The current submission is a frontend-only, browser-local prototype. It demonstrates the core user experience with static content, deterministic calculations, editable templates, simulated authentication, sample data, and local persistence. It does not claim to be a production financial service or a live AI product.
 
-## Product scope
+## 2. Actor model
 
-| Module | What the entrepreneur can demonstrate |
-| --- | --- |
-| Plan | Idea readiness check, lean business-plan builder, market notes, startup-cost estimate, plan polish simulation, and printable/exportable plan |
-| Price | Unit-cost calculator, suggested selling price, margin view, break-even analysis, and market-price comparison |
-| Market | Social caption template, product-listing template, seven-day content planner, and practical marketing guide |
-| Grow | Growth dashboard, ten short lessons with quizzes, Ask Uddokta demo assistant, and a simple sales log |
+There is one domain actor in the current product: the **Entrepreneur**.
 
-The interface supports Bangla-first copy with an English toggle, responsive layouts, accessible form controls, sample data, empty states, feedback banners, charts, modal dialogs, printable views, and a service-worker-backed offline shell where the browser permits it.
+That actor has two access modes:
 
-## Actor workflow
+| Access mode | Purpose | Data boundary |
+| --- | --- | --- |
+| Guest entrepreneur | Judge/demo path; opens the seeded Shathi sample business immediately | Browser-local demo state |
+| Returning entrepreneur | Prototype simulation of login/register; lets a user revisit their local workspace | Browser-local state keyed to the entered phone value |
 
-1. Open the public prototype as the Entrepreneur / guest actor.
-2. Choose the guest/demo entry point and review the seeded sample business.
-3. Move through Plan to capture an idea and basic market assumptions.
-4. Use Price to test unit cost, selling price, margin, and break-even quantity.
-5. Use Market to prepare a caption, listing, and seven-day promotion routine.
-6. Use Grow to review the dashboard, complete lessons, ask a sample question, and record a sample sale.
-7. Refresh or revisit modules to verify that browser-local progress persists.
+There is no admin, lender, buyer, mentor, or staff dashboard in the current scope. Those would be separate actors for a future production release, not hidden actors in this prototype. The single actor-level live link above is therefore intentional; module screens are reached through the in-app navigation rather than exposed as page-wise submission links.
 
-## Architecture
+## 3. Problem, users, and proposed solution
+
+### Bangladesh-specific problem
+
+Micro-entrepreneurs frequently make business decisions using scattered notes and guesswork. They need to understand whether an idea is viable, what one unit really costs, which price leaves a margin, how to communicate the offer, and what action to take next.
+
+### Target users
+
+- Home-based food and craft sellers
+- Rural and peri-urban first-time entrepreneurs
+- Small Facebook/WhatsApp sellers
+- Informal businesses moving toward repeatable operations
+
+### Solution hypothesis
+
+If a new entrepreneur can complete a guided plan, see transparent unit economics, reuse locally appropriate marketing templates, and follow a small growth routine in Bangla, they can make better early decisions and reduce avoidable business mistakes.
+
+### Business model direction
+
+The prototype is free to explore. A future production model can combine:
+
+- free core calculators and learning content;
+- optional paid business-plan/report exports;
+- partnerships with entrepreneurship programmes and local training providers;
+- an organisation plan for incubators or community mentors.
+
+Pricing and revenue assumptions must be validated with real users before production launch.
+
+## 4. Feature coverage
+
+| Module | User outcome | Current prototype coverage |
+| --- | --- | --- |
+| Plan | Decide whether an idea is worth testing and document the assumptions | Idea check, guided builder, market notes, startup costs, polish simulation, export/print |
+| Price | Understand cost, price, margin, and volume needed to break even | Cost items, price suggestion, break-even chart, market comparison |
+| Market | Turn product details into practical promotion actions | Caption/listing templates, editable output, seven-day planner, marketing guide |
+| Grow | Continue learning and review basic business activity | Dashboard, ten lessons, quizzes, Ask Uddokta demo, sales log |
+| Shared UX | Make the tool usable on a phone and in Bangla | Bangla/English toggle, responsive CSS, local persistence, empty/error states, print/share actions |
+
+## 5. Primary workflow
+
+1. Open the live actor entry point.
+2. Choose **Try as guest** to start the seeded sample business.
+3. Complete or inspect the Plan flow.
+4. Add or edit a product in Price; change cost and selling price and observe margin/break-even updates.
+5. Generate editable Market outputs and save a seven-day plan.
+6. Open Grow, complete a lesson quiz, ask the demo assistant a question, and record a sample sale.
+7. Refresh the browser to confirm local persistence.
+8. Use the language toggle and test the same journey in English.
+
+## 6. Architecture
+
+### 6.1 System context
 
 ```mermaid
 flowchart LR
-    U[Entrepreneur / guest browser] --> H[Static HTML pages]
-    H --> C[CSS design system]
-    H --> J[Frontend JavaScript modules]
-    J --> S[localStorage demo state]
-    J --> D[Static demo data and lesson JSON]
-    J --> W[Service worker cache]
-    V[Vercel static hosting] --> H
+    E[Entrepreneur] --> B[Browser]
+    B --> V[Vercel static deployment]
+    V --> P[HTML + CSS + JavaScript + JSON]
+    P --> L[(localStorage)]
+    P --> C[Service-worker cache]
+    E -. no production account or server required .-> B
 ```
+
+### 6.2 Frontend containers
 
 ```mermaid
 flowchart TB
-    Shell[Shared shell: navigation, language, feedback, print] --> Plan[Plan module]
-    Shell --> Price[Price module]
-    Shell --> Market[Market module]
-    Shell --> Grow[Grow module]
-    Plan --> Store[Browser store]
+    Shell[Shared shell and navigation] --> Plan[Plan screens]
+    Shell --> Price[Price screens]
+    Shell --> Market[Market screens]
+    Shell --> Grow[Grow screens]
+    Plan --> I18n[i18n + shared CSS]
+    Price --> I18n
+    Market --> I18n
+    Grow --> I18n
+    Plan --> Store[Store + static API compatibility layer]
     Price --> Store
     Market --> Store
     Grow --> Store
-    Store --> Local[(localStorage)]
+    Store --> Local[(Browser localStorage)]
+    Content[Demo business + lesson JSON] --> Plan
+    Content --> Grow
 ```
 
-There is no runtime backend in this submission. `public/js/api.js` is a browser-local compatibility layer used by the existing UI; it does not call a remote API. Calculations, templates, progress, and demo records remain on the device. This keeps the Round 1 prototype within the rulebook's static frontend/mockup scope.
+### 6.3 Runtime interaction
 
-## Repository layout
-
-```text
-public/
-  index.html, dashboard.html       entry points
-  plan/ price/ market/ grow/        module screens
-  css/style.css                    shared responsive design system
-  js/                              local state, navigation, calculators, i18n
-  data/ lessons/                   static sample content
-  sw.js                            offline shell cache
-vercel.json                        static deployment configuration
-LICENSE                            MIT open-source license
+```mermaid
+sequenceDiagram
+    actor E as Entrepreneur
+    participant UI as Static UI
+    participant JS as Frontend modules
+    participant LS as localStorage
+    E->>UI: Choose guest or simulated login
+    UI->>JS: Initialise shell and module
+    JS->>LS: Read local workspace
+    LS-->>JS: Demo plan, products, progress, sales
+    JS-->>UI: Render cards, forms, charts, and feedback
+    E->>UI: Edit, calculate, save, print, or share
+    UI->>JS: Validate and handle action
+    JS->>LS: Persist browser-local state
+    LS-->>UI: Updated local view
 ```
 
-## Run locally
+### 6.4 Data/state model
 
-Requirements: Python 3 and a modern browser. From the repository root:
+```mermaid
+erDiagram
+    USER ||--o{ PRODUCT : owns
+    USER ||--o{ SALE : records
+    USER ||--o{ LESSON_PROGRESS : completes
+    USER ||--o{ CONTENT_ITEM : saves
+    USER ||--|| PLAN : maintains
+    PLAN {
+      string language
+      string idea
+      json canvas
+      json costs
+    }
+    PRODUCT {
+      string id
+      string name
+      number price
+      json cost_items
+      number fixed_costs
+    }
+```
+
+The diagrams describe the current browser model, not a deployed database schema.
+
+## 7. Rulebook alignment and scoring outlook
+
+The implementation is aligned to the supplied Aethermind 2026 Rulebook's public static-prototype stage. The rulebook requires a public repository, a public deployed mockup, a clear solution, a technical explanation, SDG mapping, and open-source code. It also defines separate submission materials (lean canvas/pitch deck and a short video).
+
+### Round 1 rubric — current evidence and next work
+
+| Criterion | Weight | Current evidence | Planned improvement before final submission |
+| --- | ---: | --- | --- |
+| Problem statement & solution fit | 30% | Bangladesh-specific problem, target user, and Plan→Price→Market→Grow flow documented here | Conduct user interviews, quantify pain points, and add evidence to the pitch deck |
+| Market research & target audience | 25% | Defined initial segments and market workflow | Add competitor scan, TAM/SAM/SOM assumptions, interview findings, and validation citations |
+| Business model & scalability | 20% | Revenue direction and repeatable browser workflow described | Validate willingness to pay, unit economics, acquisition channels, and scale plan |
+| Technical feasibility & frontend mockup | 15% | Working static deployment, responsive screens, local state, diagrams, and QA checklist | Add production architecture, performance/accessibility measurements, and final integration evidence during the permitted build window |
+| UN SDG alignment | 10% | SDG 8 / Target 8.3 and measurable proxy outcomes documented | Define baseline/target metrics and collect pilot results |
+
+### Demo Day final rubric — readiness outlook
+
+| Criterion | Weight | Current status | What must happen next |
+| --- | ---: | --- | --- |
+| Working product | 35% | Core frontend journey is demonstrable with deterministic local data | Run a complete device/browser test matrix and build production persistence during the allowed build window |
+| Business model, scalability, practicality | 30% | Hypothesis and module flow are documented | Validate pricing, onboarding, retention, and operational support |
+| AI integration | 15% | Intentionally absent from this preliminary frontend-only build | If the team proceeds to the final build, add meaningful AI functionality only during the rulebook's permitted window and disclose provider, prompts/data handling, and original logic |
+| Real problem and SDG impact | 10% | Problem and SDG target are mapped | Measure entrepreneur outcomes with a small pilot |
+| Final presentation | 10% | Workflow and architecture are documented for the pitch | Prepare the required time-boxed demo, business pitch, Q&A, and video |
+
+This table distinguishes what exists now from what the team should build or validate later; it does not overclaim final-round readiness.
+
+## 8. Quality assurance
+
+### Automated/static checks completed
+
+- JavaScript syntax check for every file in `public/js/`
+- Recursive HTML asset/link resolution check
+- Confirmation that backend source and Python dependency manifests are absent from the submitted frontend tree
+- Route inventory across all Plan, Price, Market, and Grow screens
+- Verification that local state operations are handled by the static compatibility layer
+
+### Manual acceptance matrix
+
+| Area | Acceptance test |
+| --- | --- |
+| Entry | Root page loads; guest path reaches dashboard |
+| Navigation | Every module link resolves from desktop and mobile layouts |
+| Plan | Form validation, save, edit, export/print |
+| Price | Add/remove cost, calculate totals, margin, break-even |
+| Market | Generate, edit, copy/share fallback, save, planner completion |
+| Grow | Dashboard, lesson quiz, assistant fallback, sales add/delete |
+| Persistence | Refresh preserves local demo data; logout clears local workspace |
+| Internationalisation | Bangla/English toggle updates visible labels |
+| Resilience | Missing network does not block the guest demo |
+| Responsive UI | Narrow phone and desktop layouts remain usable |
+| Accessibility | Labels, focusable controls, status/error messages, semantic navigation |
+
+## 9. Local development
+
+Requirements: Python 3 and a modern browser.
 
 ```sh
 python -m http.server 8000 --directory public
 ```
 
-Open <http://127.0.0.1:8000/>. Serving through HTTP (instead of opening files directly) enables module scripts and the service worker.
+Open <http://127.0.0.1:8000/>. Serving over HTTP is required for module scripts and service-worker behaviour.
 
-## Verification checklist
+For a release check:
 
-- Load the root entry point and guest/demo flow.
-- Visit each module from the shared navigation.
-- Switch Bangla/English and verify labels remain readable.
-- Add and remove a cost item; change price and confirm margin/break-even updates.
-- Generate the static plan, caption, listing, and seven-day planner outputs.
-- Complete a lesson quiz and add a sample sale; refresh to confirm local persistence.
-- Resize to a narrow mobile viewport and a desktop viewport.
-- Test a clean browser session and an offline reload after the first successful load.
-- Confirm that no request is made to a backend, database, AI provider, or third-party API.
+```sh
+# JavaScript syntax
+node --check public/js/api.js
+node --check public/js/app.js
+node --check public/js/grow.js
+node --check public/js/i18n.js
+node --check public/js/market.js
+node --check public/js/plan.js
+node --check public/js/price.js
+node --check public/js/store.js
+```
 
-The repository is also checked with JavaScript syntax validation and static route/asset checks before release. Browser-local state is demo data, not a production data store.
+## 10. Deployment
 
-## Deployment
+The Vercel project should point to the repository root and use `public/` as its output directory. No build command, runtime secret, database, or server process is required for this prototype. A push to the connected deployment branch creates the next static deployment.
 
-The Vercel project should use the repository root and serve `public/` as its output directory. `vercel.json` contains the static output and service-worker cache headers. A normal push to the connected deployment branch triggers a new static deployment; no build command or environment secret is required.
+## 11. Scope, safety, and limitations
 
-## Rulebook and submission boundaries
+- This is a decision-support prototype, not financial, legal, medical, or lending advice.
+- Demo records live only in the current browser and can be removed by clearing site data.
+- Do not enter real identity, customer, or financial information.
+- The current release has no production backend, database, remote API, or AI provider integration.
+- The static fallback is intentionally deterministic so judges can reproduce the same workflow.
+- A future production release must add authentication, secure persistence, privacy controls, observability, and meaningful AI only within the competition's permitted build phase.
+- Any future AI-generated media, external API, or third-party tool must be disclosed in this README as required by the rulebook.
 
-This repository is prepared for the preliminary static-frontend requirement: public source, public deployed prototype, clear product workflow, technical architecture, SDG mapping, and an open-source license. The rulebook separately requires a lean canvas/pitch deck and a short video submission; those are competition submission materials, not runtime application code.
+## 12. Open-source and attribution
 
-The rulebook's later build round permits backend, database, and AI work only inside its stated build window. This repository intentionally does **not** include those integrations in the current frontend prototype. Any future production implementation must be added during the permitted window, recorded transparently in Git history, and documented here with its providers, APIs, and data handling.
+All competition code is public under the MIT License. The current runtime uses browser-standard HTML, CSS, JavaScript, JSON, localStorage, and service-worker APIs. The repository contains no hidden server dependency.
 
-## Responsible-use notes
-
-- Demo records are stored only in the current browser and can be cleared by removing site data.
-- Do not enter real financial, identity, or customer information into the prototype.
-- Templates and calculations are decision-support examples, not financial, legal, or business guarantees.
-- AI-generated media or third-party tools, if introduced in a future competition phase, must be disclosed in this README as required by the rulebook.
-
-## License and attribution
-
-The project is released under the [MIT License](LICENSE). The implementation uses browser-standard HTML, CSS, JavaScript, localStorage, and service-worker APIs; no external runtime service is required.
 
