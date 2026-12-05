@@ -384,5 +384,17 @@
   "mw.cap.copy_fail": "Could not copy. Select the text and copy it yourself.",
   "mw.cap.whatsapp": "WhatsApp",
   "mw.cap.share": "Share",
-  "mw.cap.fb_hint": "For Facebook: tap Copy, then paste the text into your post."
+  "mw.cap.fb_hint": "For Facebook: tap Copy, then paste the text into your post.",
+  "mw.list.title": "Product listing writer",
+  "mw.list.lead": "Pick a product and add 2 or 3 special points. We write a short description you can edit and copy.",
+  "mw.list.details": "Special points (at least 2)",
+  "mw.list.detail_n": "Point {n}",
+  "mw.list.detail_ph": "e.g. homemade",
+  "mw.list.lang": "Language of the description",
+  "mw.list.write": "Write description",
+  "mw.list.err_details": "Write at least 2 special points.",
+  "mw.list.empty": "Your description will appear here.",
+  "mw.list.note_template": "This is a ready-made template description. Read it and change anything before you post.",
+  "mw.list.result": "Description",
+  "mw.list.words": "{n} words"
 }

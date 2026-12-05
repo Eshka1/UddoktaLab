@@ -97,6 +97,7 @@ const Market = (() => {
         const vals = { name, price: money(price, lg) };
         return list.map(s => s.replace(/\{(name|price)\}/g, (_, k) => vals[k]));
     }
+
     // ---- shared product picker (used by the Caption and Listing pages) ----
     // state = the page's own object that holds productId, name and price
     function productPickerHTML(state, products) {
@@ -131,6 +132,58 @@ const Market = (() => {
         $('pname').oninput = e => { state.name = e.target.value; };
         $('pprice').oninput = e => { state.price = e.target.value; };
     }
+
+    // ---- OFFLINE FALLBACK TEMPLATE (Listing writer): a 60-80 word description ----
+    const LISTING = {
+        bn: {
+            start: '{name} এখন বিক্রির জন্য পাওয়া যাচ্ছে। দাম মাত্র {price}।',
+            details: 'এই পণ্যের বিশেষ দিকগুলো হলো: {details}।',
+            end: 'অর্ডার করতে বা আরও জানতে আজই আমাদের মেসেজ করুন।',
+            extra: [
+                'কেনার আগে আপনার যেকোনো প্রশ্ন আমাদের নির্দ্বিধায় জিজ্ঞাসা করতে পারেন।',
+                'কতটি লাগবে এবং কবে লাগবে, তা মেসেজে লিখে জানান।',
+                'পণ্যটি কীভাবে হাতে পাবেন, তা অর্ডার করার সময় জেনে নিন।',
+                'নিজের জন্য কিংবা প্রিয়জনকে উপহার দিতে এটি বেছে নিতে পারেন।',
+                'আমাদের পোস্টটি বন্ধু ও পরিবারের সাথে শেয়ার করলে আমরা খুব খুশি হব।',
+                'স্থানীয় ছোট ব্যবসার পাশে থাকার জন্য আপনাকে ধন্যবাদ।',
+                'আপনার মতামত আমাদের কাছে খুবই মূল্যবান।',
+                'আপনার অপেক্ষায় রইলাম।',
+            ],
+        },
+        en: {
+            start: '{name} is now available for sale at just {price}.',
+            details: 'What makes it special: {details}.',
+            end: 'Send us a message today to place your order or to learn more.',
+            extra: [
+                'Please feel free to ask us any question you have before you buy.',
+                'Tell us how many you need and when you would like to have them.',
+                'You can ask about pickup or delivery when you place your order.',
+                'It can be a nice choice for yourself or as a gift for someone close.',
+                'If you like it, please share this post with your friends and family.',
+                'Thank you for supporting a small local business.',
+                'Your feedback matters a lot to us.',
+                'We look forward to hearing from you.',
+            ],
+        },
+    };
+    const countWords = s => s.trim().split(/\s+/).filter(Boolean).length;
+
+    function templateListing({ name, price, details, language }) {
+        const lg = language === 'en' ? 'en' : 'bn';
+        const T = LISTING[lg];
+        const points = details.map(d => d.trim().replace(/[.।,;]+$/, '')).filter(Boolean).join(', ');
+        const vals = { name, price: money(price, lg), details: points };
+        const fill = s => s.replace(/\{(name|price|details)\}/g, (_, k) => vals[k]);
+        const body = [fill(T.start), fill(T.details)];
+        const total = () => countWords([...body, T.end].join(' '));
+        // add extra sentences until we reach 60 words, never going past 80
+        for (const s of T.extra) {
+            if (total() >= 60) break;
+            if (total() + countWords(s) <= 80) body.push(s);
+        }
+        return [...body, T.end].join(' ');
+    }
+
     // ---- copy and share ----
     async function copyText(text) {
         try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
@@ -185,6 +238,7 @@ const Market = (() => {
     return {
         STEPS, GOALS, t, lang, esc, money, toast, header, init,
         loadProducts, templateCaptions, copyText, whatsappUrl,
-        productPickerHTML, wireProductPicker
+        productPickerHTML, wireProductPicker,
+        templateListing, countWords
     };
 })();
