@@ -123,7 +123,7 @@
             state.captions = ai ? ai.captions : Market.templateCaptions(input);
             state.busy = false;
             render();
-            document.getElementById('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('out')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
         }
 
         Market.init('captions', render).then(() => Market.loadContent()).then(render);

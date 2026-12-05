@@ -84,7 +84,7 @@
                 if (!Market.guideReady(state.answers)) { document.getElementById('err').textContent = t('mw.g.need'); return; }
                 state.shown = true;
                 render();
-                app.querySelector('.tip')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                app.querySelector('.tip')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
             };
             const save = document.getElementById('save');
             if (save) save.onclick = () => {
