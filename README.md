@@ -6,6 +6,7 @@
 **Primary actor:** entrepreneur  
 **Live actor entry point:** [UddoktaLab prototype](https://uddoktalab-public.vercel.app/)  
 **YouTube video demo :** (https://www.youtube.com/watch?v=i_Iq6lFLXHE)
+
 **License:** [MIT](LICENSE)
 
 ## 1. Executive summary
