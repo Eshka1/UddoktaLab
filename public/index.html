@@ -159,6 +159,11 @@
   $('langBtn').onclick = () => I18n.set(I18n.lang === 'bn' ? 'en' : 'bn');
   document.addEventListener('langchange', drawLang);
   I18n.load().then(drawLang);
+
+  // Register service worker (Member 2)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
 </script>
 </body>
 </html>

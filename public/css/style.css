@@ -213,6 +213,91 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2.5
 .sheet .section { margin-top: 16px; }
 .sheet .canvas .box { cursor: default; min-height: 90px; }
 
+/* ---- Member 2 – Price module ---- */
+
+/* Sync status pill */
+.sync-pill {
+  font-size: .78rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.sync-pill.online  { background: var(--ok);    color: #fff; }
+.sync-pill.offline { background: var(--alert);  color: #fff; }
+.sync-pill.pending { background: #d68a1a;       color: #fff; }
+
+/* Warning / hint pills */
+.warn-pill {
+  background: #fff3cd; border: 1px solid #f0d070; color: #7a5d00;
+  border-radius: 10px; padding: 8px 14px; font-size: .9rem; margin-bottom: 10px;
+}
+
+/* Product bar */
+.price-prod-bar { margin-bottom: 20px; }
+.price-new-product { max-width: 520px; }
+
+/* Cost total box */
+.price-total-box {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--ink); color: #fff; border-radius: 16px; padding: 14px 20px; margin-top: 12px;
+}
+.price-total-amt { font-size: 1.5rem; letter-spacing: -0.02em; }
+
+/* Labour helper */
+.price-labour-helper { margin-bottom: 10px; }
+.field-row { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.field-row .flex-1 { flex: 1; min-width: 80px; }
+.field-sep { padding-bottom: 14px; color: var(--ink-2); font-weight: 600; font-size: 1.1rem; }
+
+/* Margin slider */
+.price-slider-section { margin-bottom: 8px; }
+.price-slider-label { display: flex; justify-content: space-between; font-weight: 500; margin-bottom: 10px; }
+.price-slider {
+  width: 100%; -webkit-appearance: none; height: 6px; border-radius: 999px;
+  background: var(--line); outline: none; cursor: pointer;
+}
+.price-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--ink); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); cursor: pointer;
+}
+.price-slider::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--ink); border: 2px solid #fff; cursor: pointer;
+}
+.price-slider-ticks { display: flex; justify-content: space-between; font-size: .78rem; color: var(--ink-3); margin-top: 4px; }
+
+/* Price results */
+.price-row-result { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
+.price-row-result:first-child { border-top: 0; }
+.price-suggested { background: var(--soft); border-radius: 14px; padding: 14px 16px; margin-top: 12px; text-align: center; }
+.price-big { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; display: block; }
+.price-formula-box { background: var(--soft); border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: .9rem; }
+.price-formula-box code { display: block; font-family: monospace; margin-top: 4px; }
+
+/* Break-even */
+.price-be-result { display: flex; flex-wrap: wrap; gap: 16px; }
+.price-be-box { background: var(--ink); color: #fff; border-radius: 16px; padding: 16px 20px; flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 4px; }
+.price-be-box .price-big { color: #fff; }
+.price-override-input { }
+.price-chart-wrap { overflow-x: auto; }
+.price-chart-wrap svg text { font-family: var(--font); }
+
+/* Market price check */
+.price-mkt-result { }
+.price-mkt-position { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.price-position-badge {
+  padding: 5px 16px; border-radius: 999px; font-weight: 600; font-size: .95rem;
+}
+.position-cheap   { background: #d4edda; color: #155724; }
+.position-fair    { background: #d1ecf1; color: #0c5460; }
+.position-premium { background: #f8d7da; color: #721c24; }
+
+/* Market bar */
+.price-mkt-bar { display: flex; align-items: center; gap: 10px; margin: 14px 0; }
+.price-bar-track { flex: 1; height: 10px; background: linear-gradient(to right, #c8e6c9, #fff9c4, #ffcdd2); border-radius: 999px; position: relative; }
+.price-bar-fill { height: 100%; background: transparent; border-radius: 999px; position: absolute; left: 0; }
+.price-bar-dot { width: 18px; height: 18px; background: var(--ink); border: 3px solid #fff; border-radius: 50%; position: absolute; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.price-mkt-numbers { margin: 12px 0; }
+.price-mkt-suggest { background: var(--soft); border-radius: 14px; }
+
 @media print {
   @page { size: A4; margin: 11mm; }
   body { background: #fff; font-size: 9.5pt; }
