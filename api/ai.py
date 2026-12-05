@@ -10,11 +10,13 @@ polish   {task, language, fields: {box: text}}       -> {fields?, source, fallba
 import json
 import os
 import re
+from datetime import datetime, timedelta, timezone
 from numbers import Real
 from urllib.request import Request, urlopen
 
 from bson import ObjectId
 from flask import Blueprint, current_app, g, jsonify, request
+from pymongo import ReturnDocument
 
 from auth import require_auth
 from db import get_db
@@ -93,6 +95,8 @@ TASKS = {"caption": caption, "listing": listing, "polish": polish}
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 TIMEOUT = 8  # seconds; the browser gives up after 10
+DAILY_LIMIT = 20  # AI calls per user per day
+BANGLADESH = timezone(timedelta(hours=6))  # the day changes at midnight in Bangladesh
 
 PHONE_RE = re.compile(r"(?:\+?[8৮]{2}[\s-]?)?[0০][1১](?:[\s-]?\d){9}")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
@@ -175,12 +179,27 @@ def _check(task, answer, body):
     raise ValueError("wrong shape")
 
 
+def _take_turn():
+    """Count one AI call for this user today. False when today's limit is used up."""
+    today = datetime.now(BANGLADESH).date().isoformat()
+    row = get_db().ai_usage.find_one_and_update(
+        {"_id": f"{g.user_id}:{today}"},  # one document per user per day; _id is always unique
+        {"$inc": {"count": 1}, "$setOnInsert": {"user_id": g.user_id, "date": today}},
+        upsert=True,
+        return_document=ReturnDocument.AFTER,
+    )
+    return row["count"] <= DAILY_LIMIT
+
+
 def ask_ai(task, body, language):
     """Return the AI result, or None so that the caller uses the template."""
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         return None
     try:
+        if not _take_turn():
+            current_app.logger.warning("AI skipped: daily limit reached")
+            return None
         system = SYSTEM.format(language="Bangla" if language == "bn" else "English")
         prompt = PROMPTS[task].format(goal=body.get("goal", "general"))
         prompt += "\nDATA: " + json.dumps(_data(task, body), ensure_ascii=False)

@@ -106,3 +106,24 @@ def test_network_failure_falls_back(client, monkeypatch):
     monkeypatch.setattr(ai, "urlopen", broken)
     r = client.post("/api/ai", json=CAPTION)
     assert r.status_code == 200 and r.json["source"] == "template"
+
+
+def test_only_20_ai_calls_a_day(client, monkeypatch):
+    sent = fake_gemini(monkeypatch, {"captions": ["a", "b", "c"]})
+    sources = [client.post("/api/ai", json=CAPTION).json["source"] for _ in range(22)]
+    assert sources == ["ai"] * 20 + ["template"] * 2
+    assert len(sent) == 20
+
+
+def test_templates_without_a_key_use_no_turns(client):
+    client.post("/api/ai", json=CAPTION)
+    assert db.get_db().ai_usage.count_documents({}) == 0
+
+
+def test_each_user_has_their_own_count(client, monkeypatch):
+    fake_gemini(monkeypatch, {"captions": ["a", "b", "c"]})
+    for _ in range(21):
+        client.post("/api/ai", json=CAPTION)
+    token = client.post("/api/auth/guest", json={"language": "en"}).json["token"]
+    r = client.post("/api/ai", json=CAPTION, headers={"Authorization": f"Bearer {token}"})
+    assert r.json["source"] == "ai"
