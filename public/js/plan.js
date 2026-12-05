@@ -63,16 +63,24 @@ const Plan = (() => {
 
   // ---- saving (localStorage first, server when online) ----
   const get = () => (typeof Store !== 'undefined' && Store.get('plan')) || {};
-  function save(patch, debounce = false) {
-    return Store.save('plan', { ...get(), ...patch }, debounce);
+  const pick = p => Object.fromEntries(FIELDS.filter(f => p[f] !== undefined).map(f => [f, p[f]]));
+
+  if (typeof Store !== 'undefined') {
+    Store.onPush('plan', async p => {
+      const body = pick(p);
+      if (Object.keys(body).length) await API.call('PUT', '/plan', body);
+    });
+  }
+
+  function save(patch) {
+    return Store.save('plan', { ...get(), ...patch });
   }
 
   async function pull() {
     if (Store.isPending('plan') || API.isOffline() || !navigator.onLine) return Store.flush('plan');
     try {
-      const before = JSON.stringify(get());
       const srv = await API.call('GET', '/plan');
-      if (FIELDS.some(f => f in srv) && !Store.isPending('plan') && JSON.stringify(get()) === before) Store.put('plan', srv);
+      if (FIELDS.some(f => f in srv)) Store.put('plan', srv);
     } catch { /* offline: keep the local copy */ }
   }
 
@@ -120,9 +128,8 @@ const Plan = (() => {
 
   // Every plan page calls Plan.init(render). render() draws the page from Plan.get().
   async function init(render) {
-    if (!API.requireLogin()) return;
+    API.requireLogin();
     await I18n.load();
-    await Store.reconnect();
     const hdr = document.querySelector('[data-plan-header]');
     const draw = () => { if (hdr) header(hdr); render(); };
     if (Object.keys(get()).length && !Store.isPending('plan')) pull(); // have a local copy: refresh in background

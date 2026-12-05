@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UddoktaLab · 1-page plan</title>
-  <link rel="stylesheet" href="../vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -45,10 +46,6 @@
           <button class="btn-pill solid" type="button" id="pdf">${t('ex.pdf')}</button>
         </div>
         <p class="muted small">${t('ex.pdf_hint')}</p>
-        ${navigator.share && navigator.canShare ? `<div class="btn-row">
-          <label for="share-file">${t('ex.pick_file')}</label>
-          <input type="file" id="share-file" accept=".pdf,application/pdf">
-          <button class="btn-pill" type="button" id="share-pdf">${t('ex.share_pdf')}</button></div>` : ''}
         <div id="note"></div>
         <div id="compare"></div>
       </div>
@@ -83,13 +80,6 @@
 
     document.getElementById('polish').onclick = polish;
     document.getElementById('pdf').onclick = () => { document.title = 'UddoktaLab-plan'; window.print(); };
-    const share = document.getElementById('share-pdf');
-    if (share) share.onclick = async () => {
-      const file = document.getElementById('share-file').files[0];
-      if (!file || !navigator.canShare({ files: [file] })) return note('ex.share_unavailable');
-      try { await navigator.share({ files: [file], title: t('ex.sheet_title') }); }
-      catch (error) { if (error.name !== 'AbortError') note('ex.share_unavailable'); }
-    };
     drawCompare();
   }
 
@@ -114,7 +104,7 @@
       }
       drawCompare();
     } catch (e) {
-      note(e.status === 0 ? 'ex.polish_offline' : 'ex.polish_soon');
+      note(e.status === 0 ? 'ex.polish_offline' : 'ex.polish_soon'); // 404 until the gateway is merged
     } finally {
       btn.disabled = false;
       btn.textContent = '✦ ' + t('ex.polish');

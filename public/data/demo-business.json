@@ -2,8 +2,7 @@
   "product": {
     "id": "demo-pickle",
     "price": 170,
-    "margin": 35,
-    "fixed_costs": null,
+    "margin": 0.35,
     "market_prices": [
       150,
       180,
@@ -32,6 +31,7 @@
       }
     ]
   },
+  "post_mix": ["product", "review", "rest", "behind", "product", "offer", "rest"],
   "guide_answers": {
     "budget": "free",
     "buyers": "families",
@@ -50,6 +50,11 @@
       "জার",
       "লেবেল",
       "পরিবহন"
+    ],
+    "captions": [
+      "ঈদের কেনাকাটায় থাকুক আমের আচার। দাম ৳১৭০। অর্ডারের জন্য ইনবক্স করুন। #ঈদ #দেশিপণ্য",
+      "ঈদ মোবারক! ঈদের জন্য ঘরে তৈরি আমের আচার, ৳১৭০। #ঈদেরকেনাকাটা #স্থানীয়পণ্য",
+      "আমের আচার নিতে চান? প্রতি জার ৳১৭০। অর্ডার করতে মেসেজ দিন। #আমাদেরপণ্য #স্থানীয়উদ্যোক্তা"
     ],
     "guide": [
       "হাটে ৪০০ গ্রাম জারের দাম লিখে রাখুন। একই তথ্য দিয়ে ফেসবুকে সপ্তাহে তিনটি পোস্ট দিন।",
@@ -71,6 +76,11 @@
       "Jar",
       "Label",
       "Transport"
+    ],
+    "captions": [
+      "Eid Mubarak! Find mango pickle for ৳170. Message us about your Eid order. #Eid #LocalProducts",
+      "Shopping for Eid? Try homemade mango pickle at ৳170. Ask us how to order. #EidShopping #ShopLocal",
+      "Interested in mango pickle at ৳170? Message us to order or ask a question. #OurProduct #LocalFinds"
     ],
     "guide": [
       "Show the 400 g jar price at the bazaar and put the same details in three Facebook posts a week.",

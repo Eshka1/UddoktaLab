@@ -10,7 +10,7 @@ from flask import Blueprint, g, jsonify, request
 from pymongo import ReturnDocument
 
 from auth import require_auth
-from db import get_db, guest_expiry
+from db import get_db
 
 bp = Blueprint("plan", __name__, url_prefix="/api")
 
@@ -122,7 +122,7 @@ def _out(doc):
 @bp.get("/plan")
 @require_auth
 def get_plan():
-    return _out(get_db().plans.find_one({"user_id": g.user_id}, {"_id": 0, "expires_at": 0}))
+    return _out(get_db().plans.find_one({"user_id": g.user_id}, {"_id": 0}))
 
 
 @bp.put("/plan")
@@ -140,7 +140,7 @@ def put_plan():
     update["updated_at"] = datetime.now(timezone.utc).replace(tzinfo=None)
     doc = get_db().plans.find_one_and_update(
         {"user_id": g.user_id},
-        {"$set": update, "$setOnInsert": {"user_id": g.user_id, **guest_expiry(g.user_id)}},
-        upsert=True, projection={"_id": 0, "expires_at": 0}, return_document=ReturnDocument.AFTER,
+        {"$set": update, "$setOnInsert": {"user_id": g.user_id}},
+        upsert=True, projection={"_id": 0}, return_document=ReturnDocument.AFTER,
     )
     return _out(doc)
