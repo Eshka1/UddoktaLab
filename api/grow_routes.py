@@ -114,9 +114,12 @@ def lessons_progress():
 @bp.post("/lessons/progress")
 @require_auth
 def save_progress():
-    data = body_object()
-    item_id = data.get("id") or ("lesson-" + str(data.get("lesson")) if data.get("kind") == "lesson" else "tip-" + record_id())
-    return jsonify(progress_change(g.user_id, "put", record_id(item_id), data)), 201
+    try:
+        data = body_object()
+        item_id = data.get("id") or ("lesson-" + str(data.get("lesson")) if data.get("kind") == "lesson" else "tip-" + record_id())
+        return jsonify(progress_change(g.user_id, "put", record_id(item_id), data)), 201
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
 
 
 @bp.delete("/lessons/progress/<item_id>")
@@ -124,7 +127,10 @@ def save_progress():
 def remove_tip(item_id):
     if not item_id.startswith("tip-"):
         return jsonify(error="only saved tips can be removed"), 400
-    progress_change(g.user_id, "delete", record_id(item_id), None)
+    try:
+        progress_change(g.user_id, "delete", record_id(item_id), None)
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
     return jsonify(ok=True)
 
 
@@ -137,14 +143,20 @@ def sales():
 @bp.post("/sales")
 @require_auth
 def save_sale():
-    data = body_object()
-    return jsonify(sales_change(g.user_id, "put", record_id(data.get("id")), data)), 201
+    try:
+        data = body_object()
+        return jsonify(sales_change(g.user_id, "put", record_id(data.get("id")), data)), 201
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
 
 
 @bp.delete("/sales/<item_id>")
 @require_auth
 def remove_sale(item_id):
-    sales_change(g.user_id, "delete", record_id(item_id), None)
+    try:
+        sales_change(g.user_id, "delete", record_id(item_id), None)
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
     return jsonify(ok=True)
 
 

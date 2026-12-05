@@ -37,6 +37,13 @@ def _serializer():
     return URLSafeTimedSerializer(secret, salt="uddoktalab-auth")
 
 
+def _configured():
+    """A host without SECRET_KEY cannot issue sessions; say so clearly instead of a 500."""
+    if not os.environ.get("SECRET_KEY"):
+        return jsonify(error="server_not_configured"), 503
+    return None
+
+
 def make_token(user_id):
     return _serializer().dumps({"uid": str(user_id)})
 
@@ -84,6 +91,9 @@ def _session(user, status=200):
 
 @bp.post("/register")
 def register():
+    not_ready = _configured()
+    if not_ready:
+        return not_ready
     body = request.get_json(silent=True) or {}
     phone = _clean_phone(body.get("phone"))
     name = str(body.get("name") or "").strip()
@@ -116,6 +126,9 @@ def register():
 
 @bp.post("/login")
 def login():
+    not_ready = _configured()
+    if not_ready:
+        return not_ready
     body = request.get_json(silent=True) or {}
     phone = _clean_phone(body.get("phone"))
     pin = str(body.get("pin") or "")
@@ -138,6 +151,9 @@ def login():
 
 @bp.post("/guest")
 def guest():
+    not_ready = _configured()
+    if not_ready:
+        return not_ready
     body = request.get_json(silent=True) or {}
     user = {"name": "", "language": _language(body.get("language")), "is_guest": True, "created_at": _now()}
     user["_id"] = get_db().users.insert_one(user).inserted_id
