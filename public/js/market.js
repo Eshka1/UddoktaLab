@@ -257,6 +257,21 @@ const Market = (() => {
         return ok;
     }
     const whatsappUrl = text => 'https://wa.me/?text=' + encodeURIComponent(text);
+    // ---- Marketing plan guide (Feature 4): plain rules, no AI. 4 answers pick 5 sentences from the language files ----
+    const GUIDE_ORDER = ['budget', 'buyers', 'product', 'channel'];   // the 4 questions, in the order of the project PDF
+    const GUIDE_Q = {                                                 // the allowed answers for each question
+        budget: ['free', 'low', 'medium'],
+        buyers: ['families', 'youth', 'workers', 'neighbours'],
+        product: ['food', 'clothing', 'craft', 'other'],
+        channel: ['facebook', 'bazaar', 'both'],
+    };
+    const guideReady = a => GUIDE_ORDER.every(k => GUIDE_Q[k].includes(a[k]));
+    // Each step is chosen by one answer: 1 where to start (channel), 2 photos and budget (budget),
+    // 3 how often to post (channel), 4 who to write for (buyers), 5 build trust (product)
+    function buildGuide(a) {
+        return [t('mw.g.s1.' + a.channel), t('mw.g.s2.' + a.budget), t('mw.g.s3.' + a.channel),
+        t('mw.g.s4.' + a.buyers), t('mw.g.s5.' + a.product)];
+    }
     // ---- top bar + step chips (same look as the Plan and Price headers) ----
     function header(el, step) {
         const R = API.ROOT;
@@ -297,10 +312,7 @@ const Market = (() => {
     }
 
     return {
-        STEPS, GOALS, t, lang, esc, money, toast, header, init,
-        loadProducts, templateCaptions, copyText, whatsappUrl,
-        productPickerHTML, wireProductPicker,
-        templateListing, countWords, askAI,
-        getContent, saveContent, loadContent, saveText, savedHTML, wireSaved
+        getContent, saveContent, loadContent, saveText, savedHTML, wireSaved,
+        GUIDE_ORDER, GUIDE_Q, guideReady, buildGuide
     };
 })();

@@ -24,15 +24,88 @@
     <script>
         const app = document.getElementById('app');
         const t = Market.t;
+        const esc = Market.esc;
 
-        // Phase 3: only a placeholder. Phase 10 replaces this with the 4-question guide.
+        // answers = what the user picked, e.g. { budget: 'free', channel: 'both' }
+        // shown = true once "Make my plan" was tapped (or a saved plan was loaded)
+        // recordId = the id of an already saved plan, so saving again replaces it instead of adding a second one
+        const state = { answers: {}, shown: false, recordId: 'my-guide' };
+
+        function questionHTML(q) {
+            return `
+        <div class="fw-medium mb-1" id="q-${q}">${t('mw.g.q.' + q)}</div>
+        <div class="chips mb-3" role="group" aria-labelledby="q-${q}">
+          ${Market.GUIDE_Q[q].map(v => `<button type="button" class="chip ${state.answers[q] === v ? 'on' : ''}" aria-pressed="${state.answers[q] === v}" data-q="${q}" data-v="${v}">${t('mw.g.o.' + q + '.' + v)}</button>`).join('')}
+        </div>`;
+        }
+
+        function planHTML() {
+            if (!state.shown) return `<div class="panel muted">${t('mw.g.empty')}</div>`;
+            // The steps are rebuilt from the answers every time, so a language switch translates the plan too.
+            const steps = Market.buildGuide(state.answers);
+            return `
+    <div class="panel">
+      <h2>${t('mw.g.result')}</h2>
+      ${steps.map((s, i) => `
+        <div class="tip">
+          <span class="n">${i + 1}</span>
+          <div><strong>${t('mw.g.h' + (i + 1))}</strong><p class="mb-0">${esc(s)}</p></div>
+        </div>`).join('')}
+      <p class="muted small mt-3">${t('mw.g.note')}</p>
+      <div class="btn-row">
+        <button class="btn-pill solid" type="button" id="save">${t('mw.g.save')}</button>
+        <a class="btn-pill" href="captions.html">${t('mw.step.captions')}</a>
+        <a class="btn-pill" href="planner.html">${t('mw.step.planner')}</a>
+      </div>
+    </div>`;
+        }
+
         function render() {
             app.innerHTML = `
     <h1>${t('mw.guide.title')}</h1>
-    <p class="muted">${t('mw.guide.soon')}</p>`;
+    <p class="muted">${t('mw.g.lead')}</p>
+    <div class="grid-2">
+      <div class="panel align-self-start">
+        ${Market.GUIDE_ORDER.map(questionHTML).join('')}
+        <p class="error" id="err" role="alert"></p>
+        <button class="btn-pill solid" type="button" id="make">${t('mw.g.make')}</button>
+      </div>
+      <div aria-live="polite">${planHTML()}</div>
+    </div>`;
+            wire();
         }
 
-        Market.init('guide', render);
+        function wire() {
+            app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
+                state.answers[b.dataset.q] = b.dataset.v;
+                render();
+            });
+            document.getElementById('make').onclick = () => {
+                if (!Market.guideReady(state.answers)) { document.getElementById('err').textContent = t('mw.g.need'); return; }
+                state.shown = true;
+                render();
+                app.querySelector('.tip')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+            const save = document.getElementById('save');
+            if (save) save.onclick = () => {
+                Market.saveContent({
+                    id: state.recordId, type: 'marketing_plan', language: Market.lang(),
+                    steps: Market.buildGuide(state.answers), answers: state.answers,
+                });
+                Market.toast(t('mw.saved_ok'));
+            };
+        }
+
+        // If a plan was saved before (including the demo plan), show it again.
+        function loadSaved() {
+            const saved = Market.getContent('marketing_plan')[0];
+            if (!saved || !saved.answers || !Market.guideReady(saved.answers)) return;
+            state.answers = { ...saved.answers };
+            state.recordId = saved.id;
+            state.shown = true;
+        }
+
+        Market.init('guide', render).then(() => Market.loadContent()).then(() => { loadSaved(); render(); });
     </script>
 </body>
 

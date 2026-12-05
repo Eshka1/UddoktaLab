@@ -1,6 +1,6 @@
 // Member 2 – Service Worker
 // Cache static assets for offline use. API calls always go to the network.
-const CACHE = 'uddoktalab-v4';
+const CACHE = 'uddoktalab-v5';
 
 const STATIC = [
   '/',
