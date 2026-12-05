@@ -1,0 +1,94 @@
+{
+  "product": {
+    "id": "demo-pickle",
+    "price": 170,
+    "margin": 0.35,
+    "market_prices": [
+      150,
+      180,
+      200
+    ],
+    "cost_items": [
+      {
+        "kind": "materials",
+        "amount": 40
+      },
+      {
+        "kind": "materials",
+        "amount": 35
+      },
+      {
+        "kind": "packaging",
+        "amount": 20
+      },
+      {
+        "kind": "packaging",
+        "amount": 5
+      },
+      {
+        "kind": "transport",
+        "amount": 10
+      }
+    ]
+  },
+  "post_mix": ["product", "review", "rest", "behind", "product", "offer", "rest"],
+  "guide_answers": {
+    "budget": "free",
+    "buyers": "families",
+    "channel": "both",
+    "product": "food"
+  },
+  "bn": {
+    "product": {
+      "name": "আমের আচার",
+      "unit": "৪০০ গ্রাম জার",
+      "special": "ঘরে তৈরি, সরিষার তেল, ছোট ব্যাচ"
+    },
+    "cost_labels": [
+      "আম",
+      "তেল ও মসলা",
+      "জার",
+      "লেবেল",
+      "পরিবহন"
+    ],
+    "captions": [
+      "ঈদের কেনাকাটায় থাকুক আমের আচার। দাম ৳১৭০। অর্ডারের জন্য ইনবক্স করুন। #ঈদ #দেশিপণ্য",
+      "ঈদ মোবারক! ঈদের জন্য ঘরে তৈরি আমের আচার, ৳১৭০। #ঈদেরকেনাকাটা #স্থানীয়পণ্য",
+      "আমের আচার নিতে চান? প্রতি জার ৳১৭০। অর্ডার করতে মেসেজ দিন। #আমাদেরপণ্য #স্থানীয়উদ্যোক্তা"
+    ],
+    "guide": [
+      "হাটে ৪০০ গ্রাম জারের দাম লিখে রাখুন। একই তথ্য দিয়ে ফেসবুকে সপ্তাহে তিনটি পোস্ট দিন।",
+      "দিনের আলোতে জারের ছবি তুলে বিনা খরচে পোস্ট করুন।",
+      "রংপুরের পরিবারের জন্য পরিমাণ ও সংগ্রহের দিন লিখুন।",
+      "উপকরণ, ওজন ও সংরক্ষণ পদ্ধতি জানান।",
+      "পাঁচজন সন্তুষ্ট ক্রেতার কাছ থেকে অনুমতি নিয়ে ছবিসহ মতামত শেয়ার করুন।"
+    ]
+  },
+  "en": {
+    "product": {
+      "name": "Mango pickle",
+      "unit": "400 g jar",
+      "special": "Homemade, mustard oil, small batches"
+    },
+    "cost_labels": [
+      "Mango",
+      "Oil and spices",
+      "Jar",
+      "Label",
+      "Transport"
+    ],
+    "captions": [
+      "Eid Mubarak! Find mango pickle for ৳170. Message us about your Eid order. #Eid #LocalProducts",
+      "Shopping for Eid? Try homemade mango pickle at ৳170. Ask us how to order. #EidShopping #ShopLocal",
+      "Interested in mango pickle at ৳170? Message us to order or ask a question. #OurProduct #LocalFinds"
+    ],
+    "guide": [
+      "Show the 400 g jar price at the bazaar and put the same details in three Facebook posts a week.",
+      "Photograph the jars in daylight and post for free.",
+      "Tell families in Rangpur the jar size and pickup days.",
+      "Include ingredient, weight and storage details.",
+      "Ask five happy customers for a photo review and share it with permission."
+    ]
+  }
+}
+

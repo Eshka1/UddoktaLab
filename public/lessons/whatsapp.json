@@ -1,0 +1,78 @@
+{
+  "id": "whatsapp",
+  "bn": {
+    "title": "হোয়াটসঅ্যাপে অর্ডার",
+    "paragraphs": [
+      "প্রথম মেসেজে অর্ডারের নিয়ম সংক্ষেপে লিখুন। ক্রেতাকে পণ্যের নাম, পরিমাণ ও সংগ্রহের দিন বলার সুযোগ দিন। দাম ও ডেলিভারি খরচ আলাদা দেখান।",
+      "অর্ডার নিশ্চিত করার আগে মোট টাকা ও তারিখ আবার লিখে পাঠান। মজুত কম থাকলে অপেক্ষার সময় জানান। মেসেজের সঙ্গে রসিদ মিলিয়ে অর্ডার নম্বর ব্যবহার করুন।",
+      "কারা স্ট্যাটাস বা অফারের বার্তা পেতে চান জিজ্ঞেস করুন। সম্মতি ছাড়া কাউকে গ্রুপে যোগ করবেন না। কোনো কাজে ব্যক্তিগত নম্বর রাখলে অন্যের কাছে তা পাঠাবেন না।"
+    ],
+    "quiz": [
+      {
+        "question": "মোট দামে কী স্পষ্ট করবেন?",
+        "options": [
+          "শুধু পণ্যের ছবি",
+          "শুধু পরিমাণ",
+          "ডেলিভারি খরচ আলাদা"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "নিশ্চিত করার আগে কী পাঠাবেন?",
+        "options": [
+          "মোট ও তারিখ",
+          "পুরনো অফার",
+          "অন্য অর্ডার"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "গ্রুপে কাউকে যোগ করার আগে কী করবেন?",
+        "options": [
+          "কিছু নয়",
+          "সম্মতি নেবেন",
+          "নম্বর প্রকাশ করবেন"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  "en": {
+    "title": "Take WhatsApp orders",
+    "paragraphs": [
+      "Send a short message explaining how to order. Ask for the product, quantity and collection day. Show the product price and any delivery charge separately.",
+      "Before confirming, repeat the total and delivery date. If stock is low, explain the wait. Use a simple order number to link the message with the payment and receipt.",
+      "Ask people whether they want to receive updates. Get permission before adding anyone to a group. Keep any phone numbers you need for orders private."
+    ],
+    "quiz": [
+      {
+        "question": "How should you show delivery charges?",
+        "options": [
+          "With a photo only",
+          "With quantity only",
+          "Separately from product price"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "What should you repeat before confirming?",
+        "options": [
+          "The total and date",
+          "An old offer",
+          "A different order"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Before adding someone to a group, what do you need?",
+        "options": [
+          "Nothing",
+          "Their permission",
+          "A public phone list"
+        ],
+        "answer": 1
+      }
+    ]
+  }
+}
+

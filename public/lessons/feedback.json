@@ -1,0 +1,78 @@
+{
+  "id": "feedback",
+  "bn": {
+    "title": "ক্রেতার মতামত নিন",
+    "paragraphs": [
+      "পণ্য পাওয়ার পরে ক্রেতাকে ছোট একটি প্রশ্ন করুন: কী ভালো লেগেছে, আর কী বদলালে সুবিধা হবে? নির্দিষ্ট প্রশ্ন করলে উত্তর পাওয়া সহজ।",
+      "একই সমস্যা কয়েকজন বললে সেটি লিখে ছোট একটি পরিবর্তন পরীক্ষা করুন। যেমন, জার খুলতে কষ্ট হলে ঢাকনা বদলে পাঁচজনকে আবার জিজ্ঞেস করুন। তারিখ ও কী বদলালেন লিখুন।",
+      "কারও মন্তব্য পোস্টে দিতে চাইলে অনুমতি নিন। অনুমোদিত অংশটুকু ব্যবহার করুন, ফোন নম্বর বা ঠিকানা বাদ দিন। নেতিবাচক মতামতে ধৈর্য ধরে কী সমাধান দেবেন জানান।"
+    ],
+    "quiz": [
+      {
+        "question": "কোন প্রশ্নটি কাজে লাগে?",
+        "options": [
+          "আর কী বদলালে সুবিধা হবে?",
+          "আপনার PIN কী?",
+          "সবকিছু কি ভালো?"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "একই সমস্যা কয়েকজন বললে কী করবেন?",
+        "options": [
+          "কিছু নয়",
+          "ছোট পরিবর্তন পরীক্ষা",
+          "সবার নম্বর শেয়ার"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "মতামত পোস্ট করার আগে?",
+        "options": [
+          "নাম বাড়াবেন",
+          "ঠিকানা লিখবেন",
+          "অনুমতি নেবেন"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  "en": {
+    "title": "Ask for customer feedback",
+    "paragraphs": [
+      "After delivery, ask a short question: what did you like, and what one change would help? A specific question is easier to answer than a request for general feedback.",
+      "If several people report the same issue, record it and test a small change. If the lid is hard to open, try a different lid and ask five customers again. Note the date and the change.",
+      "Ask permission before including someone’s comment in a post. Share only what they approved and leave out phone numbers and addresses. For criticism, respond calmly with a possible next step."
+    ],
+    "quiz": [
+      {
+        "question": "Which question is useful?",
+        "options": [
+          "What one change would help?",
+          "What is your PIN?",
+          "Was everything good?"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What if several buyers report the same issue?",
+        "options": [
+          "Ignore it",
+          "Test a small change",
+          "Post their phone numbers"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What should you do before posting a review?",
+        "options": [
+          "Add more personal details",
+          "Include the address",
+          "Get permission"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+}
+
