@@ -5,8 +5,8 @@
 **Stage:** public static frontend prototype  
 **Primary actor:** entrepreneur  
 **Live actor entry point:** [UddoktaLab prototype](https://uddoktalab-public.vercel.app/)  
-**Video pitch (3:00) :** (https://www.youtube.com/watch?v=i_Iq6lFLXHE)
-**Code repository :** (https://github.com/Eshka1/UddoktaLab)
+**Video pitch (3:00):** (https://www.youtube.com/watch?v=i_Iq6lFLXHE)
+**Code repository:** (https://github.com/Eshka1/UddoktaLab)
 
 **License:** [MIT](LICENSE)
 
