@@ -1,0 +1,78 @@
+{
+  "id": "break-even",
+  "bn": {
+    "title": "কত বিক্রি করলে খরচ উঠবে",
+    "paragraphs": [
+      "যত বিক্রি করলে সব খরচ ঠিকমতো উঠে আসে, সেটিই খরচ ওঠার লক্ষ্য। প্রতি এককে যা থাকে তা দিয়ে মাসিক স্থায়ী খরচ ভাগ করুন। পূর্ণ একক বিক্রি করতে হয় বলে ওপরে গোল করুন।",
+      "শাথীর মাসে ৳২,০০০ খরচ। এক জারে ৳৬০ থাকলে ৩৩ জারে ৳১,৯৮০ হয়। তাই খরচ তুলতে ৩৪ জার দরকার। সপ্তাহের জন্য প্রায় ৮ জার লক্ষ্য নিতে পারেন।",
+      "বিক্রয়মূল্য একক খরচের সমান বা কম হলে বেশি বিক্রি করেও স্থায়ী খরচ ওঠে না। আগে দাম, অপচয়, মোড়ক বা সরবরাহ খরচ দেখুন। তারপর নতুন অঙ্ক প্ল্যানে বসান।"
+    ],
+    "quiz": [
+      {
+        "question": "৳২,০০০ ও প্রতি জারে ৳৬০ হলে কত জার?",
+        "options": [
+          "৩৩",
+          "৩৪",
+          "২০"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "কেন পূর্ণ সংখ্যা বাড়িয়ে ধরবেন?",
+        "options": [
+          "এককের অংশ বিক্রি করা যায় না",
+          "পোস্ট বেশি লাগে",
+          "খরচ কমে যায়"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "দাম একক খরচের নিচে হলে কী করবেন?",
+        "options": [
+          "বেশি বিক্রি করুন",
+          "হিসাব বাদ দিন",
+          "দাম ও খরচ দেখুন"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  "en": {
+    "title": "Break-even sales",
+    "paragraphs": [
+      "Break-even is the quantity you need to sell to cover your costs. Divide monthly fixed costs by the contribution per unit, then round up to a whole unit.",
+      "Shathi has ৳2,000 of monthly costs. At ৳60 per jar, 33 jars contribute ৳1,980. She needs 34 jars to break even. A practical weekly target is about eight jars.",
+      "If the selling price is at or below the unit cost, more sales cannot pay the fixed costs. Check the price, waste, packaging and delivery expenses before setting a new target."
+    ],
+    "quiz": [
+      {
+        "question": "How many jars cover ৳2,000 at ৳60 per jar?",
+        "options": [
+          "33",
+          "34",
+          "20"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Why round up?",
+        "options": [
+          "You need a whole sellable unit",
+          "You need more posts",
+          "Costs become lower"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "What should you do if price is below unit cost?",
+        "options": [
+          "Sell more units",
+          "Skip the calculation",
+          "Review price and costs"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+}
+

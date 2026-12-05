@@ -1,0 +1,78 @@
+{
+  "id": "profit",
+  "bn": {
+    "title": "লাভ বুঝে নিন",
+    "paragraphs": [
+      "আয় হলো বিক্রি থেকে হাতে আসা টাকা। লাভ বুঝতে বিক্রির টাকা থেকে পণ্য বানানো, মোড়ক ও আনার খরচ বাদ দিন। নিজের কাজের সময়ের মূল্যও ধরুন।",
+      "শাথী এক জার আচার ৳১৭০-এ বিক্রি করেন। উপকরণ, জার, লেবেল ও যাতায়াতে ৳১১০ গেলে ৳৬০ থাকে। মাসের গ্যাস, স্টল ও ফোনের বিল এই ৳৬০ থেকে ধীরে ধীরে উঠবে।",
+      "আজ একটি পণ্যের দাম ও একক খরচ লিখুন। প্রথম অর্ডারের পর টাকাটা সত্যিই পেয়েছেন কি না এবং কোনো ছাড় বা ডেলিভারি খরচ ছিল কি না, খাতায় মিলিয়ে দেখুন।"
+    ],
+    "quiz": [
+      {
+        "question": "৳১৭০ বিক্রি ও ৳১১০ একক খরচ হলে কত থাকে?",
+        "options": [
+          "৳১৭০",
+          "৳৬০",
+          "৳১১০"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "মাসিক ব্যবসার বিল বাদ দেওয়ার আগে এই টাকা কী?",
+        "options": [
+          "প্রতি এককে অবদান",
+          "ব্যক্তিগত সঞ্চয়",
+          "মাসের মোট বিক্রি"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "কোন খরচ ধরবেন?",
+        "options": [
+          "শুধু কাঁচামাল",
+          "শুধু দোকান ভাড়া",
+          "মোড়কসহ নিজের শ্রম"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  "en": {
+    "title": "Understand profit",
+    "paragraphs": [
+      "Revenue is the money customers pay. To see what a sale contributes, subtract what it cost to make, package and fulfill that sale. Include the value of your own time.",
+      "Shathi sells a jar for ৳170. When the ingredients, jar, label and transport total ৳110, each jar contributes ৳60 toward gas, stall and phone bills. After covering those bills, the remainder is operating profit.",
+      "Today, write down one product’s selling price and unit cost. After your next order, record the actual payment and any discount or delivery expense. Compare it with your estimate."
+    ],
+    "quiz": [
+      {
+        "question": "What remains after a ৳170 sale with a ৳110 unit cost?",
+        "options": [
+          "৳170",
+          "৳60",
+          "৳110"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What is the amount before monthly overhead?",
+        "options": [
+          "Contribution per unit",
+          "Personal savings",
+          "Monthly revenue"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Which costs belong in unit cost?",
+        "options": [
+          "Ingredients only",
+          "Rent only",
+          "Packaging and your own labour"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+}
+
