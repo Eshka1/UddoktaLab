@@ -1,6 +1,6 @@
 // Member 2 – Service Worker
 // Cache static assets for offline use. API calls always go to the network.
-const CACHE = 'uddoktalab-v3';
+const CACHE = 'uddoktalab-v4';
 
 const STATIC = [
   '/',
@@ -27,6 +27,7 @@ const STATIC = [
   '/market/guide.html',
   '/market/captions.html',
   '/market/listing.html',
+  '/market/planner.html',
   'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
 ];
