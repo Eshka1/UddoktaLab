@@ -113,7 +113,7 @@
             state.text = ai ? ai.text : Market.templateListing(input);
             state.busy = false;
             render();
-            document.getElementById('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('out')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
         }
 
         Market.init('listing', render).then(() => Market.loadContent()).then(render);

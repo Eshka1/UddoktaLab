@@ -312,6 +312,11 @@ const Market = (() => {
     }
 
     return {
+        // used by the four market/*.html pages
+        t, esc, lang, init, toast, askAI, copyText, whatsappUrl, countWords,
+        templateCaptions, templateListing, loadProducts,
+        productPickerHTML, wireProductPicker, GOALS,
+        // shared content helpers
         getContent, saveContent, loadContent, saveText, savedHTML, wireSaved,
         GUIDE_ORDER, GUIDE_Q, guideReady, buildGuide
     };
