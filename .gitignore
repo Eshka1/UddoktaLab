@@ -5,5 +5,3 @@ __pycache__/
 node_modules/
 .vercel
 venv/
-
-.venv/
