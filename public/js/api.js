@@ -1,6 +1,7 @@
 // Member 1 - fetch helper with the login token. Every module calls API.call(method, path, body).
 // Throws an Error; err.status is 0 when offline / server unreachable, so callers can fall back.
 const API = (() => {
+  const STATIC_MODE = true;
   const ROOT = new URL('..', document.currentScript.src).href; // the public/ folder, works on any host
   const OFFLINE = 'offline-guest'; // token used when the guest started with no server (static fallback)
 
@@ -18,28 +19,33 @@ const API = (() => {
     localStorage.setItem('ul:user', JSON.stringify(u));
   }
 
-  async function call(method, path, body) {
-    const tok = token();
-    if (tok === OFFLINE && !path.startsWith('/auth/')) throw Object.assign(new Error('offline'), { status: 0 });
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 10000); // slow 3G: give up after 10 s
-    let res;
-    try {
-      res = await fetch('/api' + path, {
-        method,
-        headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) },
-        body: body === undefined ? undefined : JSON.stringify(body),
-        signal: ctl.signal,
-      });
-    } catch {
-      throw Object.assign(new Error('offline'), { status: 0 });
-    } finally {
-      clearTimeout(timer);
+  function local(key) { try { return JSON.parse(localStorage.getItem('ul:data:' + key)); } catch { return null; } }
+  function saveLocal(key, value) { localStorage.setItem('ul:data:' + key, JSON.stringify(value)); return value; }
+  function staticCall(method, path, body) {
+    if (path === '/auth/guest' || path === '/auth/login' || path === '/auth/register') {
+      const u = { id: 'static-' + (body?.phone || 'guest'), name: body?.name || 'Shathi', language: body?.language || 'bn', is_guest: path.endsWith('guest') };
+      setSession(OFFLINE, u); return Promise.resolve({ token: OFFLINE, user: u });
     }
-    const data = await res.json().catch(() => ({}));
-    if (res.status === 401 && !path.startsWith('/auth/')) { logout(true); }
-    if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { status: res.status, data });
-    return data;
+    if (path === '/auth/me') return Promise.resolve({ user: user() });
+    if (path === '/plan' && method === 'GET') return Promise.resolve(local('plan') || {});
+    if (path === '/plan' && method === 'PUT') return Promise.resolve(saveLocal('plan', body || {}));
+    if (path === '/products' && method === 'GET') return Promise.resolve(local('products') || []);
+    if (path === '/sync' && method === 'POST') return Promise.resolve(saveLocal('products', body?.products || []));
+    if (path.startsWith('/products/') && method === 'DELETE') { const id = path.split('/').pop(); return Promise.resolve(saveLocal('products', (local('products') || []).filter(p => p.id !== id))); }
+    if (path === '/content' && method === 'GET') return Promise.resolve(local('content') || []);
+    if (path === '/content' && method === 'POST') { const list = local('content') || []; list.push(body || {}); return Promise.resolve(saveLocal('content', list)); }
+    if (path === '/lessons/progress' && method === 'GET') return Promise.resolve({ items: local('progress') || [] });
+    if (path === '/lessons/progress' && method === 'POST') { const list = local('progress') || []; const item = { id: body?.id || ('lesson-' + Date.now()), ...body }; list.push(item); saveLocal('progress', list); return Promise.resolve(item); }
+    if (path.startsWith('/lessons/progress/') && method === 'DELETE') { const id = path.split('/').pop(); saveLocal('progress', (local('progress') || []).filter(item => item.id !== id)); return Promise.resolve({ ok: true }); }
+    if (path === '/sales' && method === 'GET') return Promise.resolve({ items: local('sales') || [] });
+    if (path === '/sales' && method === 'POST') { const list = local('sales') || []; const item = { id: body?.id || ('sale-' + Date.now()), ...body }; list.push(item); saveLocal('sales', list); return Promise.resolve(item); }
+    if (path.startsWith('/sales/') && method === 'DELETE') { const id = path.split('/').pop(); saveLocal('sales', (local('sales') || []).filter(item => item.id !== id)); return Promise.resolve({ ok: true }); }
+    if (path === '/dashboard' || path === '/grow/demo') return Promise.resolve({ steps: {}, tips: [], posts: {}, seeded: false });
+    return Promise.reject(Object.assign(new Error('Static frontend mode'), { status: 0 }));
+  }
+
+  async function call(method, path, body) {
+    return staticCall(method, path, body);
   }
 
   function logout(force) {
