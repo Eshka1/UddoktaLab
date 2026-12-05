@@ -1,6 +1,6 @@
 // Member 2 – Service Worker
 // Cache static assets for offline use. API calls always go to the network.
-const CACHE = 'uddoktalab-v1';
+const CACHE = 'uddoktalab-v2';
 
 const STATIC = [
   '/',
@@ -12,6 +12,11 @@ const STATIC = [
   '/js/store.js',
   '/js/plan.js',
   '/js/price.js',
+  '/js/market.js',
+  '/market/guide.html',
+  '/market/captions.html',
+  '/market/listing.html',
+  '/market/planner.html',
   '/lang/bn.json',
   '/lang/en.json',
   '/plan/idea.html',
@@ -29,7 +34,7 @@ const STATIC = [
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(STATIC)).then(() => self.skipWaiting())
+    caches.open(CACHE).then(cache => Promise.all(STATIC.map(url => cache.add(url).catch(() => {})))).then(() => self.skipWaiting())
   );
 });
 
