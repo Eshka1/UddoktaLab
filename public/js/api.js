@@ -24,7 +24,10 @@ const API = (() => {
   function staticCall(method, path, body) {
     if (path === '/auth/guest' || path === '/auth/login' || path === '/auth/register') {
       const u = { id: 'static-' + (body?.phone || 'guest'), name: body?.name || 'Shathi', language: body?.language || 'bn', is_guest: path.endsWith('guest') };
-      setSession(OFFLINE, u); return Promise.resolve({ token: OFFLINE, user: u });
+      setSession(OFFLINE, u);
+      if (!local('products')) saveLocal('products', [{ id: 'demo-pickle', name: 'আমের আচার', unit: 'jar', price: 170, cost_items: [{ label: 'উপকরণ', amount: 75 }, { label: 'বোতল ও প্যাকেজিং', amount: 35 }], fixed_costs: 2000 }]);
+      if (!local('content')) saveLocal('content', []);
+      return Promise.resolve({ token: OFFLINE, user: u });
     }
     if (path === '/auth/me') return Promise.resolve({ user: user() });
     if (path === '/plan' && method === 'GET') return Promise.resolve(local('plan') || {});
