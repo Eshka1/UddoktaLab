@@ -54,7 +54,7 @@ def save_record(collection, user_id, item_id, fields):
     record = {"id": item_id, **fields, "updated_at": now().isoformat() + "Z"}
     get_db()[collection].update_one(
         {"user_id": user_id, "id": item_id},
-        {"$set": record, "$setOnInsert": {"user_id": user_id, **guest_expiry(user_id)}},
+        {"$set": record, "$setOnInsert": {"user_id": user_id, "created_at": record["updated_at"], **guest_expiry(user_id)}},
         upsert=True,
     )
     return record

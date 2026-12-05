@@ -1,4 +1,8 @@
 {
+  "grow.post_progress": "{done} of {planned} planned posts are published this week.",
+  "grow.edit_tip": "AI suggestion. Edit it before saving if needed.",
+  "price.tip_fair_below": "Your price is in the market range and {difference}% below the average.",
+  "price.tip_fair_above": "Your price is in the market range and {difference}% above the average.",
   "workspace.theme": "Toggle dark mode",
   "price.print_label": "Print QR price label",
   "price.qr": "QR code with product and price",

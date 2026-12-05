@@ -12,7 +12,7 @@ const Demo = (() => {
     ]);
     const product = { ...seed.product, ...seed[lang].product };
     product.cost_items = product.cost_items.map((item, i) => ({ ...item, label: seed[lang].cost_labels[i] }));
-    const captions = [4, 5, 6].map((index, i) => ({
+    const captions = templates.caption_sets.eid.map((index, i) => ({
       id: 'demo-caption-' + i, type: 'caption', product_id: product.id, language: lang,
       text: templates[lang].captions[index].replaceAll('{product}', product.name).replaceAll('{price}', product.price),
     }));

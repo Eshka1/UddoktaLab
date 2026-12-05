@@ -193,7 +193,8 @@ if (typeof document !== 'undefined' && ['cost', 'price', 'breakeven', 'compare']
     const location = Math.max(0, Math.min(100, 50 + result.offset * 125));
     root.innerHTML = `<meter min="0" max="100" value="${location}" aria-label="${esc(t('price.' + result.position))}"></meter>
       <p><strong>${esc(t('price.' + result.position))}</strong> · ${esc(t('price.average'))} ${money(result.average)}</p>
-      <p>${esc(t('price.tip_' + result.position, { difference: number(Math.abs(result.offset) * 100),
+      <p>${esc(t(result.position === 'fair' && result.offset !== 0 ? 'price.tip_fair_' + (result.offset < 0 ? 'below' : 'above')
+        : 'price.tip_' + result.position, { difference: number(Math.abs(result.offset) * 100),
         room: money(Math.max(0, result.average - draft.price)) }))}</p>`;
   }
 

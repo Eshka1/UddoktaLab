@@ -61,7 +61,11 @@
       </div>`;
     app.querySelectorAll('.choice').forEach(b => b.onclick = () => {
       answers[q.id] = b.dataset.a;
-      app.querySelectorAll('.choice').forEach(x => x.classList.toggle('on', x === b));
+      app.querySelectorAll('.choice').forEach(x => {
+        x.classList.toggle('on', x === b);
+        x.disabled = true;
+      });
+      document.getElementById('back').disabled = true;
       setTimeout(() => { step++; if (step === TOTAL) finish(); render(); }, 160); // brief highlight, then next
     });
     document.getElementById('back').onclick = () => { step--; render(); };

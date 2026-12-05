@@ -26,7 +26,6 @@
   let warned = false;
 
   function render() {
-    commit(); // e.g. language switch while typing
     const canvas = Plan.get().canvas || {};
     if (step === null) {
       const s = parseInt(new URLSearchParams(location.search).get('step'), 10);

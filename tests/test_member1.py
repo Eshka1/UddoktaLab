@@ -54,6 +54,13 @@ def test_lockout_after_five_wrong_pins(client):
     assert r.status_code == 429  # even the right PIN is refused while locked
 
 
+def test_bangla_phone_and_pin_can_be_used_for_the_same_account(client):
+    created = register(client, phone="০১৭১২৩৪৫৬৭৮", pin="১২৩৪")
+    assert created.status_code == 201
+    signed_in = client.post("/api/auth/login", json={"phone": "01712345678", "pin": "1234"})
+    assert signed_in.status_code == 200 and signed_in.json["user"]["id"] == created.json["user"]["id"]
+
+
 def test_unknown_phone_looks_like_wrong_pin(client):
     r = client.post("/api/auth/login", json={"phone": "01900000000", "pin": "1234"})
     assert r.status_code == 401 and r.json["error"] == "wrong_login"

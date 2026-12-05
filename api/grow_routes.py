@@ -58,7 +58,10 @@ def progress_change(user_id, action, item_id, data):
         score = data.get("score")
         if lesson not in LESSONS or item_id != f"lesson-{lesson}" or type(score) is not int or not 0 <= score <= 3:
             raise ValueError("bad lesson or score")
-        records.update_one(selector, {"$max": {f"quiz_scores.{lesson}": score}, "$setOnInsert": on_insert}, upsert=True)
+        updates = {"$max": {f"quiz_scores.{lesson}": score}, "$setOnInsert": on_insert}
+        if score >= 2:
+            updates["$addToSet"] = {"lessons_done": lesson}
+        records.update_one(selector, updates, upsert=True)
         return {"id": item_id, "kind": kind, "lesson": lesson, "score": score}
     if kind == "tip" and item_id.startswith("tip-"):
         text = words(data.get("text", ""), "tip", 1600, required=True)
@@ -141,15 +144,19 @@ def dashboard():
             margin = (product["price"] - unit_cost(product)) / product["price"] * 100
             if margin < 20:
                 tips.append({"key": "margin", "product": product["name"], "margin": round(margin, 1)})
-    if not any(entry["type"] == "week_plan" and entry["week"] == week_start() and
-               any(day["type"] != "rest" for day in entry["days"]) for entry in content):
+    week = week_start()
+    current_plan = next((entry for entry in content if entry["type"] == "week_plan" and entry["week"] == week), {})
+    planned = [day for day in current_plan.get("days", []) if day["type"] != "rest"]
+    posts = {"planned": len(planned), "done": sum(day["done"] for day in planned)}
+    if not planned:
         tips.append({"key": "posts"})
-    weekly = [sale for sale in list_records("sales", user_id) if week_start() <= sale["date"] <= today().isoformat()]
+    weekly = [sale for sale in list_records("sales", user_id) if week <= sale["date"] <= today().isoformat()]
     if weekly:
         tips.append({"key": "sales", "income": sum(sale["qty"] * sale["unit_price"] for sale in weekly)})
     lessons = progress_records(user_id)
     return jsonify(steps=steps, next_step=next((key for key, done in steps.items() if not done), "learn"),
-                   tips=tips, lessons_done=[entry["lesson"] for entry in lessons if entry["kind"] == "lesson" and entry["score"] >= 2])
+                   tips=tips, posts=posts,
+                   lessons_done=[entry["lesson"] for entry in lessons if entry["kind"] == "lesson" and entry["score"] >= 2])
 
 
 @bp.post("/assistant")
@@ -166,9 +173,11 @@ def assistant():
     for product in products[:3]:
         cost = unit_cost(product)
         fixed = monthly_cost(plan, product)
-        contribution = round(product["price"] - cost, 2)
-        context.append({"product": product["name"], "unit_cost": cost, "selling_price": product["price"], "monthly_costs": fixed,
-                        "break_even_units": math.ceil(fixed / contribution) if contribution > 0 else None})
+        price = product["price"]
+        contribution = round((price - cost) * 100)
+        context.append({"product": product["name"], "unit_cost": cost, "selling_price": price, "monthly_costs": fixed,
+                        "margin_percent": round((price - cost) / price * 100, 1) if price > 0 else None,
+                        "break_even_units": math.ceil(round(fixed * 100) / contribution) if contribution > 0 else None})
     canvas = plan.get("canvas", {})
     fields = {"question": question, "products": context, "monthly_costs": monthly_cost(plan),
               "customers": canvas.get("customers", "")[:150], "channels": canvas.get("channels", "")[:150]}
