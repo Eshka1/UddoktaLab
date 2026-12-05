@@ -37,7 +37,7 @@ if (typeof document !== 'undefined') {
     const products = Store.list('products');
     const content = Store.list('content');
     const lessonsDone = Object.values(scores()).filter(value => value >= 2).length;
-    const readyProduct = products.find(product => Price.cost(product) > 0 && product.price > 0);
+    const readyProduct = products.find(product => Price.totalCost(product) > 0 && product.price > 0);
     const steps = [
       ['plan', ['idea', 'builder', 'costs'].every(step => Plan.isDone(step, plan)), 'plan/idea.html'],
       ['price', Boolean(readyProduct), 'price/cost.html'],
@@ -46,10 +46,11 @@ if (typeof document !== 'undefined') {
     const next = steps.find(([, done]) => !done);
     const tips = [];
     products.forEach(product => {
-      if (!product.price || !Price.cost(product)) return;
-      const margin = Price.actualMargin(Price.cost(product), product.price);
+      const cost = Price.totalCost(product);
+      if (!product.price || !cost) return;
+      const margin = ((product.price - cost) / product.price) * 100;
       if (margin < 20) tips.push(t('grow.margin_tip', { product: product.name, margin: number(margin, 1) }));
-      const target = Price.breakEven(Price.fixedCosts(product, plan), Price.cost(product), product.price);
+      const target = Price.breakEven(product.fixed_costs ?? Price.getMonthlyFixed(), cost, product.price);
       if (target?.week) tips.push(t('grow.break_tip', { product: product.name, qty: number(target.week) }));
     });
     const week = App.week();
@@ -224,7 +225,7 @@ if (typeof document !== 'undefined') {
         const data = new FormData(form);
         const product = Store.list('products').find(item => item.id === data.get('product_id'));
         Store.edit('sales', Store.id(), { product_id: product.id, name: product.name, qty: Number(data.get('qty')),
-          unit_price: Number(data.get('unit_price')), unit_cost: Price.cost(product), date: data.get('date') });
+          unit_price: Number(data.get('unit_price')), unit_cost: Price.totalCost(product), date: data.get('date') });
         render(root, 'sales');
         notice(t('workspace.saved'));
       };
