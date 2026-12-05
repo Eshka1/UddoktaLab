@@ -97,7 +97,40 @@ const Market = (() => {
         const vals = { name, price: money(price, lg) };
         return list.map(s => s.replace(/\{(name|price)\}/g, (_, k) => vals[k]));
     }
+    // ---- shared product picker (used by the Caption and Listing pages) ----
+    // state = the page's own object that holds productId, name and price
+    function productPickerHTML(state, products) {
+        return `
+        <div class="field">
+          <label for="prod">${t('mw.cap.product')}</label>
+          <select id="prod">
+            <option value="">${esc(t('mw.cap.manual'))}</option>
+            ${products.map(p => `<option value="${esc(p.id)}" ${p.id === state.productId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+          </select>
+          ${products.length ? '' : `<p class="muted small mt-2 mb-0">${t('mw.cap.no_products')}</p>`}
+        </div>
+        <div class="field">
+          <label for="pname">${t('mw.cap.name')}</label>
+          <input id="pname" maxlength="80" value="${esc(state.name)}" placeholder="${esc(t('mw.cap.name_ph'))}">
+        </div>
+        <div class="field">
+          <label for="pprice">${t('mw.cap.price')}</label>
+          <input id="pprice" type="number" inputmode="decimal" min="0" max="10000000" value="${esc(state.price)}">
+        </div>`;
+    }
 
+    // Call this AFTER the HTML is on the page, so the three boxes exist.
+    function wireProductPicker(state, products, render) {
+        const $ = id => document.getElementById(id);
+        $('prod').onchange = e => {
+            const p = products.find(x => x.id === e.target.value);
+            state.productId = p ? p.id : '';
+            if (p) { state.name = p.name; state.price = p.price > 0 ? String(p.price) : ''; }
+            render();
+        };
+        $('pname').oninput = e => { state.name = e.target.value; };
+        $('pprice').oninput = e => { state.price = e.target.value; };
+    }
     // ---- copy and share ----
     async function copyText(text) {
         try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
@@ -151,6 +184,7 @@ const Market = (() => {
 
     return {
         STEPS, GOALS, t, lang, esc, money, toast, header, init,
-        loadProducts, templateCaptions, copyText, whatsappUrl
+        loadProducts, templateCaptions, copyText, whatsappUrl,
+        productPickerHTML, wireProductPicker
     };
 })();
