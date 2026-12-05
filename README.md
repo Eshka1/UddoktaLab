@@ -6,8 +6,9 @@ UddoktaLab is a Bangla-first, mobile-friendly frontend prototype for small and r
 
 | Actor | Live experience |
 | --- | --- |
-| Entrepreneur / guest user | [Open UddoktaLab](https://uddoktalab1.vercel.app/) |
-
+| Entrepreneur / guest user | [Open UddoktaLab](https://uddoktalab-public.vercel.app/) |
+|Video pitch (3:01) | https://www.youtube.com/watch?v=i_Iq6lFLXHE |
+|Code repository | https://github.com/Eshka1/UddoktaLab |
 The prototype is intentionally guest-friendly. No account, password, API key, server, or database is required to explore the demo. The live link above is the actor-level entry point; product modules are reached from the in-app navigation.
 
 ## Why this matters
