@@ -27,12 +27,12 @@
         const esc = Market.esc;
 
         let products = [];   // Member 2's saved products
-        const state = { productId: '', name: '', price: '', details: ['', '', ''], language: I18n.lang, text: '', errorKey: '' };
+        const state = { productId: '', name: '', price: '', details: ['', '', ''], language: I18n.lang, text: '', fromAI: false, busy: false, errorKey: '' };
 
         function outHTML() {
             if (!state.text) return `<div class="panel muted">${t('mw.list.empty')}</div>`;
             return `
-    <p class="banner" role="status">${t('mw.list.note_template')}</p>
+    <p class="banner" role="status">${t(state.fromAI ? 'mw.list.note_ai' : 'mw.list.note_template')}</p>
     <div class="panel">
       <h3>${t('mw.list.result')}</h3>
       <div class="field">
@@ -63,7 +63,7 @@
         </div>
 
         <p class="error" role="alert">${state.errorKey ? esc(t(state.errorKey)) : ''}</p>
-        <button class="btn-pill solid" type="button" id="go">${t('mw.list.write')}</button>
+        <button class="btn-pill solid" type="button" id="go" ${state.busy ? 'disabled' : ''}>${t(state.busy ? 'mw.writing' : 'mw.list.write')}</button>
       </div>
       <div id="out" aria-live="polite">${outHTML()}</div>
     </div>`;
@@ -88,7 +88,7 @@
             };
         }
 
-        function generate() {
+        async function generate() {
             const name = state.name.trim();
             const price = Number(state.price);
             const details = state.details.map(d => d.trim()).filter(Boolean);
@@ -96,8 +96,13 @@
             if (!(price > 0)) { state.errorKey = 'mw.cap.err_price'; return render(); }
             if (details.length < 2) { state.errorKey = 'mw.list.err_details'; return render(); }
             state.errorKey = '';
-            // Template only for now. Phase 7 will try /api/ai first and keep this as the fallback.
-            state.text = Market.templateListing({ name, price, details, language: state.language });
+            const input = { name, price, details, language: state.language };
+            state.busy = true;
+            render();
+            const ai = await Market.askAI({ task: 'listing', product: name, price, details, language: input.language });
+            state.fromAI = !!ai;
+            state.text = ai ? ai.text : Market.templateListing(input);
+            state.busy = false;
             render();
             document.getElementById('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }

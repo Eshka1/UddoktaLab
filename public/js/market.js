@@ -184,6 +184,15 @@ const Market = (() => {
         return [...body, T.end].join(' ');
     }
 
+    // ---- AI gateway: returns the AI answer, or null so the page uses its own template ----
+    async function askAI(payload) {
+        if (!navigator.onLine || API.isOffline()) return null;
+        try {
+            const r = await API.call('POST', '/ai', payload);
+            return r.source === 'ai' ? r : null;
+        } catch { return null; }   // server down, slow, or request refused
+    }
+
     // ---- copy and share ----
     async function copyText(text) {
         try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
@@ -239,6 +248,6 @@ const Market = (() => {
         STEPS, GOALS, t, lang, esc, money, toast, header, init,
         loadProducts, templateCaptions, copyText, whatsappUrl,
         productPickerHTML, wireProductPicker,
-        templateListing, countWords
+        templateListing, countWords, askAI
     };
 })();

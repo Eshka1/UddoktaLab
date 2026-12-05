@@ -28,13 +28,13 @@
 
         let products = [];   // Member 2's saved products (filled in by loadProducts below)
         // Everything the user has typed or chosen lives here, so redrawing the page never loses it.
-        const state = { productId: '', name: '', price: '', goal: 'new', language: I18n.lang, captions: null, errorKey: '' };
+        const state = { productId: '', name: '', price: '', goal: 'new', language: I18n.lang, captions: null, fromAI: false, busy: false, errorKey: '' };
 
         function outHTML() {
             if (!state.captions) return `<div class="panel muted">${t('mw.cap.empty')}</div>`;
             const canShare = !!navigator.share;   // true on most phones, usually false on desktop
             return `
-    <p class="banner" role="status">${t('mw.cap.note_template')}</p>
+    <p class="banner" role="status">${t(state.fromAI ? 'mw.cap.note_ai' : 'mw.cap.note_template')}</p>
     ${state.captions.map((c, i) => `
       <div class="panel">
         <h3>${t('mw.cap.n', { n: i + 1 })}</h3>
@@ -70,7 +70,7 @@
         </div>
 
         <p class="error" id="err" role="alert">${state.errorKey ? esc(t(state.errorKey)) : ''}</p>
-        <button class="btn-pill solid" type="button" id="go">${t('mw.cap.write')}</button>
+        <button class="btn-pill solid" type="button" id="go" ${state.busy ? 'disabled' : ''}>${t(state.busy ? 'mw.writing' : 'mw.cap.write')}</button>
       </div>
       <div id="out" aria-live="polite">${outHTML()}</div>
     </div>`;
@@ -100,14 +100,19 @@
             });
         }
 
-        function generate() {
+        async function generate() {
             const name = state.name.trim();
             const price = Number(state.price);
             if (!name) { state.errorKey = 'mw.cap.err_name'; return render(); }
             if (!(price > 0)) { state.errorKey = 'mw.cap.err_price'; return render(); }
             state.errorKey = '';
-            // Phase 4: templates only. Phase 7 replaces this one line with a call to /api/ai (templates stay as the fallback).
-            state.captions = Market.templateCaptions({ name, price, goal: state.goal, language: state.language });
+            const input = { name, price, goal: state.goal, language: state.language };
+            state.busy = true;
+            render();
+            const ai = await Market.askAI({ task: 'caption', product: name, price, goal: input.goal, language: input.language });
+            state.fromAI = !!ai;
+            state.captions = ai ? ai.captions : Market.templateCaptions(input);
+            state.busy = false;
             render();
             document.getElementById('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }

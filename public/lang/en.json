@@ -396,5 +396,8 @@
   "mw.list.empty": "Your description will appear here.",
   "mw.list.note_template": "This is a ready-made template description. Read it and change anything before you post.",
   "mw.list.result": "Description",
-  "mw.list.words": "{n} words"
+  "mw.list.words": "{n} words",
+  "mw.writing": "Writing...",
+  "mw.cap.note_ai": "AI suggestions. Check the facts and change anything before you post.",
+  "mw.list.note_ai": "AI suggestion. Check the facts and change anything before you post."
 }
