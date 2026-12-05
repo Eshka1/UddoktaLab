@@ -14,16 +14,15 @@ UddoktaLab is a Bangla-first toolkit for young rural entrepreneurs in Bangladesh
 
 After the app has loaded, a service worker keeps pages, fonts, charts, lessons and templates available offline. Changes save on the device first. The Flask API replays queued changes on reconnect using stable record IDs. When two devices edit the same record, the last accepted edit is saved.
 
-## Run locally
+## Run locally (static prototype)
 
-Requires Python 3.12 or newer and Node.js for the JavaScript checks.
+Requires a browser and Node.js for the JavaScript checks.
 
 ```sh
-python -m pip install -r requirements-dev.txt
-python api/index.py
+python -m http.server 8000 --directory public
 ```
 
-Open <http://127.0.0.1:5001>. The default database runs in memory and resets on restart. For persistent storage, copy `.env.example` to `.env` and set `MONGODB_URI`, `MONGODB_DB` and a long random `SECRET_KEY`. `GEMINI_API_KEY` enables hosted writing and chat. Set `GEMINI_MODEL` to override the default.
+Open <http://127.0.0.1:8000>. All interactions use static sample data and browser localStorage.
 
 ```sh
 python -m pytest -q
@@ -35,9 +34,9 @@ For browser checks, install `playwright` and `pypdf`, and run `python tests/brow
 
 ## Stack and deployment
 
-HTML, locally hosted Bootstrap 5 and Bangla fonts, JavaScript, Chart.js, Flask, MongoDB Atlas and Vercel. Vercel serves `public/` and detects the Flask entry point in `app.py`. Set the variables from `.env.example` in Vercel. MongoDB Atlas requires a database user and network access for the deployment. Every signed-in user owns their records and seeded guest records expire after 30 days.
+HTML, CSS, JavaScript, localStorage and Vercel static hosting. Vercel serves only `public/`; there is no backend, API, database or AI integration.
 
-For fallback hosting, serve just `public/` over HTTPS. Guest mode, calculators, PDF export, lessons and marketing templates continue to run in the browser. [Flask on Vercel](https://vercel.com/docs/frameworks/backend/flask)
+For fallback hosting, serve just `public/` over HTTPS. Guest mode, calculators, PDF export, lessons and marketing templates run in the browser.
 
 ## AI disclosure
 

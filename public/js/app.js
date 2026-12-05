@@ -1,4 +1,4 @@
-﻿// Member 4 - workspace shell for the Grow pages (dashboard.html and grow/*.html).
+// Member 4 - workspace shell for the Grow pages (dashboard.html and grow/*.html).
 // grow.js reads these helpers off the global `App`:
 //   App.mount(module, render, syncMap) -> Promise  (login, i18n, server sync, header, first draw)
 //   esc text t label option number money tabs notice url week date
