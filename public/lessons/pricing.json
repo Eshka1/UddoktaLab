@@ -1,0 +1,78 @@
+{
+  "id": "pricing",
+  "bn": {
+    "title": "বিক্রির দাম ঠিক করুন",
+    "paragraphs": [
+      "দাম ঠিক করার আগে একক খরচ হিসাব করুন। মার্জিন মানে বিক্রির টাকার যে অংশটি লাভ থাকে। খরচের ওপর কতটা বাড়ালেন, সেটি মার্কআপ।",
+      "৳১১০ খরচ ও ৩৫% লক্ষ্য মার্জিন হলে ৳১১০ ÷ ০.৬৫, প্রায় ৳১৬৯.২৩। ৳১৭০ রাখলে ৳৬০ থাকে। দাম গোল করলে প্রকৃত মার্জিনও আবার হিসাব করুন।",
+      "কাছাকাছি দুই বা তিনটি পণ্যের একই পরিমাণের দাম দেখুন। এক সপ্তাহ নতুন মূল্য পরীক্ষা করে বিক্রি ও মতামত লিখুন। কম দামে অর্ডার বাড়লেও প্রতি অর্ডারে কত টাকা থাকছে তা দেখুন।"
+    ],
+    "quiz": [
+      {
+        "question": "মার্জিনে লাভকে কী দিয়ে ভাগ করেন?",
+        "options": [
+          "বিক্রয়মূল্য",
+          "কাঁচামালের দাম",
+          "মাসিক ভাড়া"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "৳১১০ খরচ ও ৩৫% মার্জিনে কাছাকাছি দাম কত?",
+        "options": [
+          "৳১২০",
+          "৳১৭০",
+          "৳২২০"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "বাজারদর তুলনায় কী মিলিয়ে নেবেন?",
+        "options": [
+          "ফেসবুক লাইক",
+          "লেবেলের রং",
+          "একই পরিমাণ ও মান"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  "en": {
+    "title": "Set a selling price",
+    "paragraphs": [
+      "Start with the unit cost. Margin tells you what fraction of the selling price stays with the business. Markup tells you how much you added to the cost.",
+      "At a ৳110 cost and a 35% target margin, divide ৳110 by 0.65 to get about ৳169.23. Rounded up to ৳170, the jar contributes ৳60. Check the actual margin again after rounding.",
+      "Compare two or three products of a similar size and quality. Try the new price for a week and record orders and comments. A lower price might bring orders while reducing what each order contributes."
+    ],
+    "quiz": [
+      {
+        "question": "What do you divide profit by to find margin?",
+        "options": [
+          "Selling price",
+          "Material cost",
+          "Monthly rent"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "At a ৳110 cost and 35% target margin, which price is closest?",
+        "options": [
+          "৳120",
+          "৳170",
+          "৳220"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "What matters when comparing prices?",
+        "options": [
+          "Facebook likes",
+          "Label colour",
+          "Similar quantity and quality"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+}
+
