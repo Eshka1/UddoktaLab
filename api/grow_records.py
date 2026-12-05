@@ -1,4 +1,4 @@
-"""Validation and per-user storage shared by syncable collections."""
+"""Validation and user-scoped storage for Grow records."""
 import re
 from uuid import uuid4
 
@@ -29,12 +29,6 @@ def words(value, name, limit, required=False):
 def amount(value, name, limit=10_000_000, minimum=0):
     if isinstance(value, bool) or not isinstance(value, (float, int)) or not minimum <= value <= limit:
         raise ValueError(f"{name}: expected a number from {minimum} to {limit}")
-    return value
-
-
-def items(value, name, limit):
-    if not isinstance(value, list) or len(value) > limit:
-        raise ValueError(f"{name}: expected a list of up to {limit} items")
     return value
 
 

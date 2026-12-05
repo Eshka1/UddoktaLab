@@ -1,45 +1,67 @@
-const CACHE = 'uddoktalab-v5';
-const BASE = new URL(self.registration.scope);
-const FILES = [
-  'index.html', 'dashboard.html',
-  ...['idea', 'builder', 'market', 'costs', 'export'].map(name => 'plan/' + name + '.html'),
-  ...['cost', 'price', 'breakeven', 'compare'].map(name => 'price/' + name + '.html'),
-  ...['guide', 'captions', 'listing', 'planner'].map(name => 'market/' + name + '.html'),
-  ...['learn', 'assistant', 'sales'].map(name => 'grow/' + name + '.html'),
-  ...['profit', 'pricing', 'costs', 'break-even', 'photos', 'facebook', 'whatsapp',
-    'bkash', 'records', 'feedback'].map(name => 'lessons/' + name + '.json'),
-  'plan/demo-plan.json', 'plan/demo-plan-bn.json', 'lang/bn.json', 'lang/en.json',
-  ...['api', 'i18n', 'store', 'app', 'plan', 'price', 'market', 'grow', 'demo'].map(name => 'js/' + name + '.js'),
-  'data/marketing-templates.json', 'data/demo-business.json',
-  'css/style.css', 'favicon.ico', 'vendor/bootstrap.min.css', 'vendor/chart.umd.js', 'vendor/qrcode.js',
-  'vendor/hind-siliguri-regular.ttf', 'vendor/hind-siliguri-bold.ttf',
+// Member 2 – Service Worker
+// Cache static assets for offline use. API calls always go to the network.
+const CACHE = 'uddoktalab-v1';
+
+const STATIC = [
+  '/',
+  '/index.html',
+  '/dashboard.html',
+  '/css/style.css',
+  '/js/i18n.js',
+  '/js/api.js',
+  '/js/store.js',
+  '/js/plan.js',
+  '/js/price.js',
+  '/lang/bn.json',
+  '/lang/en.json',
+  '/plan/idea.html',
+  '/plan/builder.html',
+  '/plan/market.html',
+  '/plan/costs.html',
+  '/plan/export.html',
+  '/price/cost.html',
+  '/price/price.html',
+  '/price/breakeven.html',
+  '/price/market.html',
+  'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap',
+  'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
 ];
 
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE)
-    .then(cache => cache.addAll(FILES.map(path => new Request(new URL(path, BASE), { cache: 'reload' }))))
-    .then(() => self.skipWaiting()));
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(cache => cache.addAll(STATIC)).then(() => self.skipWaiting())
+  );
 });
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(names => Promise.all(names
-    .filter(name => name.startsWith('uddoktalab-') && name !== CACHE)
-    .map(name => caches.delete(name)))).then(() => self.clients.claim()));
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
 });
-self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || !url.href.startsWith(BASE.href) ||
-      url.pathname.startsWith(new URL('api/', BASE).pathname)) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const path = url.pathname === BASE.pathname ? new URL('index.html', BASE) : url;
-    try {
-      const response = await fetch(event.request);
-      if (response.ok && (event.request.mode === 'navigate' || FILES.some(file => new URL(file, BASE).pathname === url.pathname))) {
-        await cache.put(path, response.clone());
-      }
-      return response;
-    } catch {
-      return await cache.match(path, { ignoreSearch: true }) || Response.error();
-    }
-  })());
+
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+
+  // Never intercept API calls – they must hit the network (or fail and trigger offline fallback in JS)
+  if (url.pathname.startsWith('/api/')) return;
+
+  // For navigation requests and static assets: cache-first
+  e.respondWith(
+    caches.match(e.request).then(cached => {
+      if (cached) return cached;
+      return fetch(e.request).then(res => {
+        // Cache successful GET responses for static-looking paths
+        if (e.request.method === 'GET' && res.ok && !url.pathname.startsWith('/api/')) {
+          const clone = res.clone();
+          caches.open(CACHE).then(cache => cache.put(e.request, clone));
+        }
+        return res;
+      }).catch(() => {
+        // Offline and not in cache: return index.html for navigation
+        if (e.request.mode === 'navigate') return caches.match('/index.html');
+      });
+    })
+  );
 });
