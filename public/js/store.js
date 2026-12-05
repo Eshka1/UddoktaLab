@@ -1,11 +1,18 @@
 // Member 2 - offline storage helper.
-// Contract (read by plan.js and price.js):
+// Contract (read by plan.js, price.js, market.js and app.js):
 //   Store.get(key)          -> saved object or null (from localStorage)
 //   Store.put(key, value)   -> save locally only, NOT marked pending (use after loading from server)
 //   Store.save(key, value)  -> save locally, mark pending, debounce then upload; returns true
 //   Store.onPush(key, fn)   -> register fn(value)->canonicalValue that uploads key to server
 //   Store.isPending(key)    -> true if unsynced changes exist
 //   Store.status()          -> { online, pending: [keys] }
+//   Store.list(key)         -> saved array (or [] when missing/not a list)
+//   Store.edit(key, id, v)  -> upsert v under id in the list; v === null removes it
+//                              (and remembers the id so a later pull cannot resurrect it)
+//   Store.id()              -> a fresh record id the API accepts
+//   Store.reconnect()       -> flush every pending key now; resolves true if anything uploaded
+//   Store.gone(key)         -> ids deleted from this list that the server may still know
+//   Store.untombstone(key, id) -> forget one of those deletes
 
 const Store = (() => {
   const _push = {};
@@ -14,6 +21,7 @@ const Store = (() => {
 
   const _k  = k => 'ul:data:' + k;
   const _pk = k => 'ul:pending:' + k;
+  const _gk = k => 'ul:gone:' + k;
 
   function get(k) {
     try { return JSON.parse(localStorage.getItem(_k(k))); } catch { return null; }
@@ -110,5 +118,57 @@ const Store = (() => {
   addEventListener('offline', _updateStatusUI);
   document.addEventListener('langchange', _updateStatusUI);
 
-  return { get, put, save, isPending, onPush, flush, status, updateStatusUI: _updateStatusUI };
+  // ----- Grow module: list records, edit by id, delete tombstones -----
+
+  function list(k) {
+    const value = get(k);
+    return Array.isArray(value) ? value : [];
+  }
+
+  function gone(k) {
+    try { return JSON.parse(localStorage.getItem(_gk(k))) || []; } catch { return []; }
+  }
+
+  function _setGone(k, ids) {
+    if (ids.length) localStorage.setItem(_gk(k), JSON.stringify(ids));
+    else localStorage.removeItem(_gk(k));
+  }
+
+  function untombstone(k, id) {
+    _setGone(k, gone(k).filter(x => x !== id));
+  }
+
+  function id() {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  // Upsert record under id in the list stored at key; null removes it.
+  function edit(k, key, record) {
+    const current = list(k);
+    if (record === null || record === undefined) {
+      const next = current.filter(r => r && r.id !== key);
+      if (next.length === current.length) return false;
+      const tombstones = gone(k);
+      if (!tombstones.includes(key)) tombstones.push(key);
+      _setGone(k, tombstones);
+      return save(k, next);
+    }
+    const next = current.some(r => r && r.id === key)
+      ? current.map(r => (r && r.id === key ? record : r))
+      : [...current, record];
+    untombstone(k, key); // recreated before the delete reached the server
+    return save(k, next);
+  }
+
+  // Upload everything waiting right now (used before an action that needs server data).
+  async function reconnect() {
+    let pushed = false;
+    for (const k of Object.keys(_push)) pushed = (await flush(k)) || pushed;
+    _updateStatusUI();
+    return pushed;
+  }
+
+  return { get, put, save, isPending, onPush, flush, status, updateStatusUI: _updateStatusUI,
+           list, edit, id, reconnect, gone, untombstone };
 })();

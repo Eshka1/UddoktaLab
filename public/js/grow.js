@@ -49,8 +49,9 @@ if (typeof document !== 'undefined') {
       if (!product.price || !Price.cost(product)) return;
       const margin = Price.actualMargin(Price.cost(product), product.price);
       if (margin < 20) tips.push(t('grow.margin_tip', { product: product.name, margin: number(margin, 1) }));
-      const target = Price.breakEven(Price.fixedCosts(product, plan), Price.cost(product), product.price);
-      if (target?.week) tips.push(t('grow.break_tip', { product: product.name, qty: number(target.week) }));
+      const breakEvenUnits = Price.breakEven(Price.fixedCosts(product, plan), Price.cost(product), product.price);
+      const weeklyTarget = breakEvenUnits ? Math.ceil(breakEvenUnits / 4.3) : 0; // monthly target -> per week
+      if (weeklyTarget) tips.push(t('grow.break_tip', { product: product.name, qty: number(weeklyTarget) }));
     });
     const week = App.week();
     const planned = (content.find(item => item.type === 'week_plan' && item.week === week)?.days || [])

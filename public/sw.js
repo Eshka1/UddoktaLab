@@ -1,6 +1,6 @@
 // Member 2 – Service Worker
 // Cache static assets for offline use. API calls always go to the network.
-const CACHE = 'uddoktalab-v5';
+const CACHE = 'uddoktalab-v6';
 
 const STATIC = [
   '/',
@@ -10,16 +10,21 @@ const STATIC = [
   '/js/i18n.js',
   '/js/api.js',
   '/js/store.js',
+  '/js/app.js',
   '/js/plan.js',
   '/js/price.js',
   '/js/market.js',
+  '/js/grow.js',
   '/lang/bn.json',
   '/lang/en.json',
+  '/grow/strings.json',
+  '/vendor/bootstrap.min.css',
   '/plan/idea.html',
   '/plan/builder.html',
   '/plan/market.html',
   '/plan/costs.html',
   '/plan/export.html',
+  '/plan/demo-plan.json',
   '/price/cost.html',
   '/price/price.html',
   '/price/breakeven.html',
@@ -28,6 +33,20 @@ const STATIC = [
   '/market/captions.html',
   '/market/listing.html',
   '/market/planner.html',
+  '/grow/learn.html',
+  '/grow/assistant.html',
+  '/grow/sales.html',
+  '/data/demo-business.json',
+  '/lessons/profit.json',
+  '/lessons/pricing.json',
+  '/lessons/costs.json',
+  '/lessons/break-even.json',
+  '/lessons/photos.json',
+  '/lessons/facebook.json',
+  '/lessons/whatsapp.json',
+  '/lessons/bkash.json',
+  '/lessons/records.json',
+  '/lessons/feedback.json',
   'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
 ];

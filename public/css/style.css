@@ -298,6 +298,59 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2.5
 .price-mkt-numbers { margin: 12px 0; }
 .price-mkt-suggest { background: var(--soft); border-radius: 14px; }
 
+/* ---- Member 4 – Grow dashboard (app.js + grow.js) ---- */
+.metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 760px) { .metric-grid { grid-template-columns: 1fr; } }
+.metric {
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 16px;
+  border: 1.5px solid var(--line); border-radius: 16px; background: var(--soft);
+  text-decoration: none; color: inherit;
+}
+.metric strong { font-size: 1.1rem; letter-spacing: -0.01em; }
+.metric span { color: var(--ink-2); font-size: .9rem; }
+a.metric:hover { border-color: var(--line-2); }
+.read-list { margin: 0; padding-left: 1.2rem; }
+.read-list li { margin: .4rem 0; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.lesson-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+@media (max-width: 760px) { .lesson-list { grid-template-columns: 1fr; } }
+.lesson-list .panel { margin: 0; }
+.lesson-text p { white-space: pre-wrap; }
+.quiz { border: 0; padding: 0; margin: 0 0 12px; }
+.quiz legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.check-row {
+  display: flex; gap: 10px; align-items: center; min-height: 48px; padding: 8px 14px;
+  border: 1.5px solid var(--line); border-radius: 12px; margin-bottom: 8px; cursor: pointer;
+}
+.check-row:hover { border-color: var(--line-2); }
+.content-card h2 { font-size: 1.05rem; }
+.content-card textarea { width: 100%; }
+.sale-record { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sale-record p { margin: 2px 0 0; color: var(--ink-2); font-size: .9rem; }
+.tabs a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 18px;
+  border-radius: 999px; color: var(--ink-2); text-decoration: none;
+}
+.tabs a.on { background: var(--ink); color: #fff; }
+#app-status { min-height: 1.4em; margin-top: 14px; font-size: .92rem; color: var(--ok); }
+
+/* Grow – dark mode (header toggle, remembered in localStorage) */
+body.dark {
+  color-scheme: dark;
+  --bg: #141517; --card: #212327; --ink: #ececec; --ink-2: #b3b5b8; --ink-3: #85878c;
+  --line: #3b3d42; --line-2: #7c7f85; --soft: #2a2c30;
+}
+body.dark .shell, body.dark .panel, body.dark .icon-btn, body.dark .btn-pill,
+body.dark .field input, body.dark .field select, body.dark .field textarea, body.dark .input,
+body.dark .choice, body.dark .chip, body.dark .canvas .box, body.dark .tabs,
+body.dark .modnav, body.dark .check-row { background: var(--card); color: var(--ink); }
+body.dark .btn-pill.solid, body.dark .tabs a.on, body.dark .tabs button.on,
+body.dark .totals .t.main, body.dark .price-total-box, body.dark .price-be-box {
+  background: var(--ink); color: #141517; border-color: var(--ink);
+}
+body.dark .ul-toast { background: #ececec; color: #141517; }
+body.dark .example, body.dark .banner { background: var(--soft); color: var(--ink-2); }
+
 @media print {
   @page { size: A4; margin: 11mm; }
   body { background: #fff; font-size: 9.5pt; }
