@@ -79,6 +79,28 @@ const Store = (() => {
     _push[k] = fn;
   }
 
+  // Grow/Market helpers: keep interactive records usable in static and offline mode.
+  function list(k) {
+    const value = get(k);
+    return Array.isArray(value) ? value : [];
+  }
+  function gone(k) {
+    const value = get(k + ':gone');
+    return Array.isArray(value) ? value : [];
+  }
+  function untombstone(k, id) { put(k + ':gone', gone(k).filter(value => value !== id)); }
+  function id() { return 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7); }
+  function edit(k, key, record) {
+    const next = list(k).filter(item => item && item.id !== key);
+    if (record !== null) next.push({ id: key || id(), ...record });
+    save(k, next);
+    return next;
+  }
+  async function reconnect() {
+    await Promise.all(Object.keys(_push).map(key => flush(key)));
+    return true;
+  }
+
   function status() {
     return { online: navigator.onLine, pending: _pendingKeys() };
   }
@@ -110,5 +132,6 @@ const Store = (() => {
   addEventListener('offline', _updateStatusUI);
   document.addEventListener('langchange', _updateStatusUI);
 
-  return { get, put, save, isPending, onPush, flush, status, updateStatusUI: _updateStatusUI };
+  return { get, put, save, isPending, onPush, flush, status, updateStatusUI: _updateStatusUI,
+           list, gone, untombstone, id, edit, reconnect };
 })();
