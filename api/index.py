@@ -15,16 +15,12 @@ from flask import Flask, send_from_directory  # noqa: E402
 from auth import bp as auth_bp  # noqa: E402
 from plan_routes import bp as plan_bp  # noqa: E402
 from price_routes import bp as price_bp  # noqa: E402
-from ai import bp as ai_bp  # noqa: E402
-from content_routes import bp as content_bp  # noqa: E402
 
 PUBLIC = os.path.join(os.path.dirname(__file__), "..", "public")
 app = Flask(__name__, static_folder=PUBLIC, static_url_path="")
 app.register_blueprint(auth_bp)
 app.register_blueprint(plan_bp)
 app.register_blueprint(price_bp)
-app.register_blueprint(ai_bp)
-app.register_blueprint(content_bp)
 
 
 @app.get("/")
