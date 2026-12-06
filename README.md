@@ -242,6 +242,17 @@ node --check public/js/store.js
 ## 10. Deployment
 
 The Vercel project should point to the repository root and use `public/` as its output directory. No build command, runtime secret, database, or server process is required for this prototype. A push to the connected deployment branch creates the next static deployment.
+## SDG impact
+
+| Target | How UddoktaLab helps | What we will measure in the pilot |
+| --- | --- | --- |
+| **8.3 (main)**, indicator 8.3.1: informal employment, and support for micro and small enterprises | Gives first-time and informal sellers a guided path from idea to plan, pricing and marketing, in Bangla and offline, so they start and keep running a business with fewer costly mistakes | Users who finish the idea check and business plan; users whose price covers cost plus a positive margin; users who log sales for 4 or more weeks; share of users still active after 3 months |
+| 4.4: skills for employment and entrepreneurship | Ten short Bangla lessons with quizzes teach profit calculation, pricing, product photos and digital selling | Lessons completed per user; quiz score on first attempt compared with retake; users who apply a lesson, such as re-pricing a product |
+| 9.3, indicator 9.3.2: small-scale enterprises' access to financial services | The one-page plan PDF, startup cost estimate and sales log give sellers the records a lender or NGO asks for | Users who export a plan PDF; users who report using it in a loan or grant application; loans obtained by pilot users (self-reported) |
+| 5.b: enabling technology for women's empowerment | Mobile-first, Bangla-first, guest mode and no required computer lower the barrier for home-based women sellers | Share of women users; share of women who complete a plan; women-led businesses that log sales |
+| 1.4: equal access to economic resources and services | Offline calculators, lessons and templates work in low-connectivity villages, and the tools are free | Share of users in rural upazilas; sessions used offline and synced later; share of users with no prior written business plan |
+
+> Baselines and targets will be set at the start of the pilot with a short onboarding survey.
 
 ## 11. Scope, safety, and limitations
 
